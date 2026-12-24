@@ -1,7 +1,7 @@
 # CDRI BOOKS
 
 카카오 책 검색 API를 이용하는 도서 검색 서비스입니다.
-현재는 프로젝트 기본 환경과 React Query Provider를 설정한 상태입니다.
+현재는 기본 개발 환경과 서버의 도서 검색 API 경로를 구성한 상태입니다.
 
 ## 개발 환경
 
@@ -30,13 +30,16 @@ pnpm start
 
 ## 환경 설정
 
-API 연동 시 프로젝트 루트의 `.env.local`에 카카오 REST API 키를 설정합니다.
+프로젝트 루트의 `.env.local`에 카카오 REST API 키를 설정합니다.
 
 ```dotenv
 KAKAO_REST_API_KEY=발급받은_REST_API_키
 ```
 
-환경변수 파일은 Git 추적에서 제외합니다. API 호출과 키 사용은 아직 구현하지 않았습니다.
+환경변수 파일은 Git 추적에서 제외합니다. 키는 서버의 Route Handler에서만 사용하며,
+브라우저로 보내지 않습니다. 환경변수를 추가하거나 변경했다면 개발 서버를 다시 실행합니다.
+
+API 요청 규격: [카카오 책 검색 공식 문서](https://developers.kakao.com/docs/ko/daum-search/dev-guide#search-book)
 
 ## 명령어
 
@@ -54,10 +57,12 @@ KAKAO_REST_API_KEY=발급받은_REST_API_키
 ```text
 src/
 └── app/
-    ├── globals.css   # Tailwind CSS와 기본 스타일
-    ├── layout.tsx    # 루트 레이아웃과 메타데이터
-    ├── page.tsx      # 시작 페이지
-    └── providers.tsx # React Query Provider
+    ├── api/books/
+    │   └── route.ts     # 서버에서 카카오 책 검색 API 호출
+    ├── globals.css      # Tailwind CSS와 기본 스타일
+    ├── layout.tsx       # 루트 레이아웃과 메타데이터
+    ├── page.tsx         # 시작 페이지
+    └── providers.tsx    # React Query Provider
 ```
 
 `@/*` 경로는 `src/*`를 가리킵니다.
