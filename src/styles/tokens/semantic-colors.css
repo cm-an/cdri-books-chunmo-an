@@ -1,0 +1,29 @@
+:root {
+  --text-color-primary: #353c49;
+  --text-color-secondary: #6d7582;
+  --text-color-subtitle: #8d94a0;
+}
+
+@utility text-default {
+  color: var(--text-color-primary);
+}
+
+@utility text-secondary {
+  color: var(--text-color-secondary);
+}
+
+@utility text-subtitle {
+  color: var(--text-color-subtitle);
+}
+
+@utility bg-default {
+  background-color: var(--color-white);
+}
+
+@utility bg-secondary {
+  background-color: var(--color-lightgray);
+}
+
+@utility border-default {
+  border-color: var(--color-gray);
+}

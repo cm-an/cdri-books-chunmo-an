@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Providers } from "@/app/providers";
-import "./globals.css";
+import { notoSansKR } from "@/fonts";
+import "@/styles/globals.css";
 
 export const metadata: Metadata = {
   title: "CDRI BOOKS",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ko">
+    <html lang="ko" className={notoSansKR.variable}>
       <body>
         <Providers>{children}</Providers>
       </body>

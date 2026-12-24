@@ -1,0 +1,17 @@
+@import "tailwindcss";
+@import "./tokens/colors.css";
+@import "./tokens/semantic-colors.css";
+@import "./tokens/typography.css";
+
+@theme inline {
+  --font-sans: var(--font-noto-sans-kr), sans-serif;
+}
+
+@layer base {
+  body {
+    margin: 0;
+    background: var(--color-white);
+    color: var(--color-black);
+    font-family: var(--font-sans);
+  }
+}
