@@ -10,6 +10,8 @@ import {
   SearchBar,
   SearchResultCount,
   SiteHeader,
+  useSearchHistory,
+  SEARCH_HISTORY_LIMIT,
   type BookItem,
   type BookTab,
 } from "@/features/components";
@@ -33,6 +35,7 @@ const previewClass = "border border-default bg-default";
 const demoButtonClass = "min-h-11 cursor-pointer rounded-lg border border-default bg-default px-4 text-body2 leading-5 text-default outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary";
 
 export function ComponentGallery() {
+  const { history, addHistory, removeHistory } = useSearchHistory("cdri-books:component-gallery:search-history:v1");
   const [activeTab, setActiveTab] = useState<BookTab>("search");
   const [query, setQuery] = useState("");
   const [searchState, setSearchState] = useState("default");
@@ -68,10 +71,10 @@ export function ComponentGallery() {
         <div className="max-w-2xl">
           <h1 className="text-title1 leading-8">공통 컴포넌트 모음</h1>
           <p className="mt-4 text-body2 leading-6 text-secondary">
-            검토용 임시 페이지입니다. 고정 데이터와 이 페이지의 상태만 사용하며, 검색·찜 저장·구매 요청은 보내지 않습니다.
+            검토용 임시 페이지입니다. 검색·찜 저장·구매 요청은 보내지 않습니다. 검색 기록만 이 브라우저에 저장합니다.
           </p>
           <p className="mt-2 text-body2 leading-6 text-secondary">
-            모바일 배치는 반응형 제안입니다. 표지는 대체 표시를 사용하며, 빈 상태 일러스트와 검색·펼침 아이콘은 원본 자산 연결 전입니다.
+            모바일 배치는 반응형 제안입니다. 검색·삭제 아이콘은 Figma 원본을 사용합니다. 표지·빈 상태 일러스트·펼침 아이콘은 원본 자산 연결 전입니다.
           </p>
         </div>
         <button type="button" className={demoButtonClass} onClick={resetExamples}>예시 초기화</button>
@@ -85,7 +88,7 @@ export function ComponentGallery() {
       <div className="space-y-12">
         <section id="header-search" aria-labelledby="header-search-heading">
           <h2 id="header-search-heading" className="text-title2 leading-7">헤더·메뉴·검색</h2>
-          <p className="mt-3 mb-5 text-body2 leading-6 text-secondary">SiteHeader · BookNavigation · SearchBar</p>
+          <p className="mt-3 mb-5 text-body2 leading-6 text-secondary">SiteHeader · BookNavigation · SearchBar · SearchHistory</p>
           <div className="mb-5 flex flex-wrap items-center gap-3">
             <label htmlFor="search-state" className="text-body2">검색 입력 상태</label>
             <select
@@ -98,6 +101,12 @@ export function ComponentGallery() {
               <option value="loading">검색 중</option>
               <option value="disabled">비활성</option>
             </select>
+            <button type="button" className={demoButtonClass} onClick={() => {
+              addHistory("무라카미 하루키");
+              addHistory("노르웨이 숲");
+              setAction("가이드의 검색 기록 예시를 추가했습니다. 검색창을 눌러 확인하세요.");
+            }}>가이드 기록 예시 추가</button>
+            <span className="text-body2 text-secondary">저장된 기록 {history.length}/{SEARCH_HISTORY_LIMIT}</span>
           </div>
           <div className={previewClass}>
             <SiteHeader activeTab={activeTab} onTabChange={(tab) => {
@@ -108,13 +117,19 @@ export function ComponentGallery() {
               <SearchBar
                 value={query}
                 onValueChange={setQuery}
-                onSearch={(value) => setAction(`검색 이벤트: “${value}”`)}
+                onSearch={(value) => {
+                  addHistory(value);
+                  setAction(`검색 이벤트: “${value}”`);
+                }}
                 onAdvancedSearch={() => setAction("상세검색 버튼을 눌렀습니다.")}
                 loading={searchState === "loading"}
                 disabled={searchState === "disabled"}
+                history={history}
+                onHistoryRemove={removeHistory}
               />
             </div>
           </div>
+          <p className="mt-4 text-body2 leading-6 text-secondary">검색창에 포커스하면 기록이 펼쳐집니다. 기록 선택으로 다시 검색하고, X로 해당 기록을 삭제할 수 있습니다. 최대 8개를 최신순으로 보관하며, 예시 초기화나 새로고침 후에도 기록은 유지됩니다.</p>
         </section>
 
         <section id="empty-states" aria-labelledby="empty-heading">

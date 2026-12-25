@@ -8,7 +8,8 @@ Figma Elements 검토안의 구성과 기존 디자인 토큰·Noto Sans KR·찜
 | --- | --- |
 | SiteHeader | 브랜드와 도서 내비게이션. `brand`, `activeTab`, `onTabChange` |
 | BookNavigation | 검색/찜 메뉴. `activeTab`, `onTabChange` |
-| SearchBar | 제목·입력·검색·상세검색. `value`, `onValueChange`, `onSearch`, `onAdvancedSearch`, `disabled`, `loading`, `searchIcon` |
+| SearchBar | 제목·입력·검색·상세검색·기록 표시. `value`, `onValueChange`, `onSearch`, `onAdvancedSearch`, `disabled`, `loading`, `searchIcon`, `history`, `onHistoryRemove` |
+| SearchHistory | 검색 기록 목록과 항목별 삭제. `items`, `onSelect`, `onRemove`, `onReturnToInput` |
 | EmptyState | 빈 상태 문구와 선택적 일러스트. `message`, `illustration` |
 | SearchResultCount | 결과 개수. `total` |
 | BookListItem | 같은 도서의 접힘/펼침 공용. `book`, `expanded`, `liked`, 이벤트 콜백 |
@@ -18,8 +19,9 @@ Figma Elements 검토안의 구성과 기존 디자인 토큰·Noto Sans KR·찜
 
 ## 상태와 동작
 
-- 검색어·탭·찜·상세 펼침은 사용하는 화면에서 관리한다. 컴포넌트는 API, React Query, 라우터, localStorage에 의존하지 않는다.
+- 검색어·탭·찜·상세 펼침은 사용하는 화면에서 관리한다. UI 컴포넌트는 API, React Query, 라우터와 저장 방식에 의존하지 않는다. 검색 기록 저장은 별도 `useSearchHistory` 훅에서 담당한다.
 - SearchBar는 Enter와 검색 버튼으로 공백을 제거한 검색어를 전달한다. 빈 검색어 또는 비활성/검색 중 상태에서는 전달하지 않는다. 상세검색 콜백이 없으면 해당 버튼은 비활성이다.
+- 검색 버튼은 기본·검색 중·비활성 상태 모두 원본 30×30 검색 SVG를 표시한다. “검색 중”은 접근 가능한 이름과 aria-busy로 전달한다. 기본 placeholder는 가이드 주석의 “검색어 입력”이다.
 - BookListItem은 두 상태에서 같은 book을 표시한다. `onExpandedChange`에 다음 boolean을 전달하고, 찜 이벤트는 `onLikeToggle`로 전달한다. 동시에 몇 개를 펼칠지는 목록에서 정한다.
 - 구매 버튼은 `onPurchase(book)` 이벤트만 전달한다. 콜백이 없으면 비활성이고 외부 이동이나 구매 처리는 하지 않는다.
 - LikeButton은 `aria-pressed`, 상세보기 버튼은 `aria-expanded`/`aria-controls`를 제공한다. 버튼들은 키보드 포커스를 표시한다.
@@ -30,10 +32,37 @@ Figma Elements 검토안의 구성과 기존 디자인 토큰·Noto Sans KR·찜
 
 `/components`에서 기본·검색 중·비활성, 빈 상태, 접힘·펼침, 찜, 긴 제목·정보 누락, 표지 오류, 가격 변형을 확인할 수 있다.
 
-모음집의 도서 데이터와 이벤트 확인 문구는 `src/app/components/component-gallery.tsx` 안에만 있다. 모든 동작은 해당 페이지의 로컬 상태만 변경한다. 초기화 버튼이나 새로고침으로 초기 상태로 돌아간다.
+모음집의 도서 데이터와 이벤트 확인 문구는 `src/app/components/component-gallery.tsx` 안에만 있다. 검색 기록 외의 동작은 해당 페이지의 로컬 상태만 변경하며, 초기화 버튼이나 새로고침으로 초기 상태로 돌아간다. 검색 기록은 초기화 버튼으로 삭제하지 않는다.
 
 확인 후 삭제할 때는 **`src/app/components/`만 제거**하면 된다. 재사용 컴포넌트는 이 임시 페이지를 import하지 않는다. 모음집은 검색 색인에서 제외하도록 설정했다.
 
 ## 원본 자산
 
-찜 아이콘은 기존에 확보한 원본 SVG를 재사용한다. 개별 표지·빈 상태 일러스트·검색/펼침 아이콘은 아직 확보하지 못했다. 임의로 원본을 재현하지 않고, 표지는 대체 표시, 일러스트와 검색 아이콘은 슬롯, 펼침은 텍스트 버튼을 사용한다.
+찜 아이콘과 검색·기록 삭제 아이콘은 원본 SVG를 재사용한다. 검색 아이콘은 757:979의 Icon 인스턴스(30×30), 삭제 아이콘은 3000:632의 close 인스턴스(24×24)에서 내보냈다. path와 viewBox는 그대로 유지하고 currentColor로 색상만 전달한다.
+
+개별 표지·빈 상태 일러스트·펼침 아이콘은 아직 확보하지 못했다. 임의로 원본을 재현하지 않고, 표지는 대체 표시, 일러스트는 슬롯, 펼침은 텍스트 버튼을 사용한다.
+
+## 검색 기록
+
+원본: [Figma 전체 검색 가이드 757:958](https://www.figma.com/design/VHM0w7IBWLaaCJp0l9Mkff/certicos-Books?node-id=757-958).
+
+- 확인된 요구사항: 최대 8개, 초과 시 오래된 기록 제거, 브라우저 재시작 후에도 유지. 목록은 검색창과 같은 LightGray 배경에 Caption 16px/500과 Subtitle 색상을 사용하며 항목마다 원본 X 아이콘이 있다.
+- 기본 정책: 앞뒤 공백을 제거하고 빈 값은 저장하지 않는다. 같은 검색어를 다시 검색하면 중복을 만들지 않고 최신 위치로 옮긴다. 이 중복 처리 정책은 구현 기준이며 원본에 별도 명시돼 있지는 않다.
+- 입력 포커스에서 기록을 표시하고, 선택 시 입력값 갱신과 검색 이벤트를 전달한다. 삭제는 해당 기록만 제거하며 검색하지 않는다. 밖을 누르거나 Escape를 누르면 닫힌다. 방향키로 입력과 항목 사이를 이동하고 Enter/Tab으로 조작할 수 있다.
+- `useSearchHistory()`의 기본 저장 키는 `cdri-books:search-history:v1`이다. 모음집은 `cdri-books:component-gallery:search-history:v1`이라는 별도 키를 사용해 실제 화면 기록과 분리한다.
+- 훅은 SSR에서 빈 기록으로 시작한 뒤 클라이언트에서 저장 기록을 구독하며, 같은 탭과 다른 탭의 변경을 반영한다. 잘못된 저장 데이터는 무시하고, localStorage를 사용할 수 없으면 현재 페이지 메모리로 동작한다. 다른 키를 읽거나 지우지 않는다.
+
+```tsx
+const { history, addHistory, removeHistory } = useSearchHistory();
+
+<SearchBar
+  value={query}
+  onValueChange={setQuery}
+  history={history}
+  onHistoryRemove={removeHistory}
+  onSearch={(query) => {
+    addHistory(query);
+    // 화면에서 검색 이벤트를 처리한다.
+  }}
+/>
+```

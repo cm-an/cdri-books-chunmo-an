@@ -1,6 +1,9 @@
 "use client";
 
-import { useId, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { IconSearch } from "@/icons/common";
+import { SearchHistory } from "./SearchHistory";
+import { normalizeSearchHistory } from "./useSearchHistory";
 
 export interface SearchBarProps {
   value: string;
@@ -12,6 +15,8 @@ export interface SearchBarProps {
   disabled?: boolean;
   loading?: boolean;
   searchIcon?: ReactNode;
+  history?: readonly string[];
+  onHistoryRemove?: (query: string) => void;
 }
 
 export function SearchBar({
@@ -20,18 +25,41 @@ export function SearchBar({
   onSearch,
   onAdvancedSearch,
   heading = "도서 검색",
-  placeholder = "검색어를 입력하세요",
+  placeholder = "검색어 입력",
   disabled = false,
   loading = false,
   searchIcon,
+  history = [],
+  onHistoryRemove,
 }: SearchBarProps) {
   const id = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const unavailable = disabled || loading;
+  const items = normalizeSearchHistory(history);
+  const showHistory = historyOpen && !unavailable && items.length > 0;
+  const historyId = `${id}-history`;
+
+  useEffect(() => {
+    if (!showHistory) return;
+    function handleOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !fieldRef.current?.contains(event.target)) setHistoryOpen(false);
+    }
+    document.addEventListener("pointerdown", handleOutside);
+    return () => document.removeEventListener("pointerdown", handleOutside);
+  }, [showHistory]);
+
+  function search(value: string) {
+    const query = value.trim();
+    if (unavailable || !query) return;
+    setHistoryOpen(false);
+    onSearch(query);
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const query = value.trim();
-    if (!unavailable && query) onSearch(query);
+    search(value);
   }
 
   return (
@@ -41,32 +69,83 @@ export function SearchBar({
       </h2>
       <form role="search" aria-label={heading} aria-busy={loading} onSubmit={handleSubmit}>
         <div className="flex items-center gap-2.5 md:gap-4">
-          <div className="flex min-h-[50px] min-w-0 flex-1 items-center gap-3 rounded-full bg-secondary px-4 focus-within:ring-2 focus-within:ring-primary">
-            <button
-              type="submit"
-              aria-label={loading ? "도서 검색 중" : "도서 검색"}
-              disabled={unavailable || !value.trim()}
-              className="min-h-11 shrink-0 cursor-pointer rounded text-body2 text-default outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:text-subtitle"
-            >
-              {loading ? "검색 중" : searchIcon ? <span aria-hidden="true">{searchIcon}</span> : "검색"}
-            </button>
-            <label htmlFor={id} className="sr-only">검색어</label>
-            <input
-              id={id}
-              type="search"
-              value={value}
-              onChange={(event) => onValueChange(event.target.value)}
-              disabled={unavailable}
-              placeholder={placeholder}
-              autoComplete="off"
-              className="min-h-[50px] min-w-0 flex-1 bg-transparent text-body2 text-default outline-none placeholder:text-subtitle disabled:cursor-default md:text-caption"
-            />
+          <div
+            ref={fieldRef}
+            className="relative h-[50px] min-w-0 flex-1"
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setHistoryOpen(false);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && showHistory) {
+                event.preventDefault();
+                inputRef.current?.focus();
+                setHistoryOpen(false);
+              }
+            }}
+          >
+            <div className={`absolute top-0 right-0 left-0 rounded-[24px] bg-secondary focus-within:ring-2 focus-within:ring-primary ${showHistory ? "z-20" : "z-0"}`}>
+              <div className="flex h-[50px] min-w-0 items-center px-2">
+                <button
+                  type="submit"
+                  aria-label={loading ? "도서 검색 중" : "도서 검색"}
+                  disabled={unavailable || !value.trim()}
+                  className="grid size-11 shrink-0 cursor-pointer place-items-center rounded text-default outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default"
+                >
+                  <span aria-hidden="true">{searchIcon ?? <IconSearch />}</span>
+                </button>
+                <label htmlFor={id} className="sr-only">검색어</label>
+                <input
+                  id={id}
+                  ref={inputRef}
+                  type="search"
+                  value={value}
+                  onChange={(event) => {
+                    onValueChange(event.target.value);
+                    setHistoryOpen(true);
+                  }}
+                  disabled={unavailable}
+                  placeholder={placeholder}
+                  autoComplete="off"
+                  aria-controls={showHistory ? historyId : undefined}
+                  onFocus={() => setHistoryOpen(true)}
+                  onClick={() => setHistoryOpen(true)}
+                  onKeyDown={(event) => {
+                    if (event.key === "ArrowDown" && items.length > 0 && !unavailable) {
+                      event.preventDefault();
+                      if (showHistory) {
+                        fieldRef.current?.querySelector<HTMLButtonElement>("[data-history-select]")?.focus();
+                      } else {
+                        setHistoryOpen(true);
+                        requestAnimationFrame(() => fieldRef.current?.querySelector<HTMLButtonElement>("[data-history-select]")?.focus());
+                      }
+                    }
+                  }}
+                  className="min-h-[50px] min-w-0 flex-1 bg-transparent pr-3 text-body2 text-default outline-none placeholder:text-subtitle disabled:cursor-default md:text-caption"
+                />
+              </div>
+              {showHistory ? (
+                <SearchHistory
+                  id={historyId}
+                  items={items}
+                  onReturnToInput={() => inputRef.current?.focus()}
+                  onSelect={(query) => {
+                    inputRef.current?.focus();
+                    onValueChange(query);
+                    search(query);
+                  }}
+                  onRemove={onHistoryRemove ? (query) => {
+                    inputRef.current?.focus();
+                    onHistoryRemove(query);
+                  } : undefined}
+                />
+              ) : null}
+            </div>
           </div>
           <button
             type="button"
             onClick={onAdvancedSearch}
             disabled={unavailable || !onAdvancedSearch}
-            className="min-h-11 shrink-0 cursor-pointer rounded-lg border border-[var(--text-color-subtitle)] px-2 text-body2 text-secondary outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-50 md:px-3"
+            className="min-h-11 w-[72px] shrink-0 cursor-pointer rounded-lg border border-[var(--text-color-subtitle)] px-1 text-body2 whitespace-nowrap text-secondary outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-50"
           >
             상세검색
           </button>
