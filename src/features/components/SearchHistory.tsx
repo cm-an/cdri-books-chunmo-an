@@ -28,7 +28,14 @@ export function SearchHistory({ id, items, onSelect, onRemove, onReturnToInput }
   }
 
   return (
-    <ul id={id} aria-label="검색 기록" onKeyDown={handleKeyDown} className="pb-4 pt-[7px]">
+    <ul
+      id={id}
+      aria-label="검색 기록"
+      onKeyDown={handleKeyDown}
+      // Safari에서는 버튼 클릭 전에 입력창의 blur가 목록을 닫을 수 있다.
+      onMouseDown={(event) => event.preventDefault()}
+      className="pb-4 pt-[7px]"
+    >
       {items.map((item) => {
         const query = typeof item === "string" ? item : item.query;
         const fieldLabel = typeof item === "string" ? undefined : ADVANCED_SEARCH_OPTIONS.find(({ value }) => value === item.field)?.label;

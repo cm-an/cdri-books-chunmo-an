@@ -22,6 +22,8 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const query = searchParams.get("query")?.trim();
   const page = searchParams.get("page") ?? "1";
+  const targets = searchParams.getAll("target");
+  const target = targets[0];
 
   if (!query) {
     return errorResponse("INVALID_QUERY", "검색어를 입력해 주세요.", 400);
@@ -33,6 +35,11 @@ export async function GET(request: Request) {
       "페이지는 1부터 50 사이의 정수여야 합니다.",
       400,
     );
+  }
+
+  const validTarget = target === undefined || ["title", "person", "publisher"].includes(target);
+  if (targets.length > 1 || !validTarget) {
+    return errorResponse("INVALID_TARGET", "지원하지 않는 검색 조건입니다.", 400);
   }
 
   const apiKey = process.env.KAKAO_REST_API_KEY?.trim();
@@ -49,6 +56,7 @@ export async function GET(request: Request) {
   url.searchParams.set("query", query);
   url.searchParams.set("page", page);
   url.searchParams.set("size", "10");
+  if (target) url.searchParams.set("target", target);
 
   let upstream: Response;
 

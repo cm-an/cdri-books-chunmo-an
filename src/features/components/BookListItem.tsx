@@ -20,7 +20,7 @@ export interface BookListItemProps {
   expanded: boolean;
   liked: boolean;
   onExpandedChange: (expanded: boolean) => void;
-  onLikeToggle: () => void;
+  onLikeToggle?: () => void;
   onPurchase?: (book: BookItem) => void;
   disabled?: boolean;
 }
@@ -65,9 +65,11 @@ export function BookListItem({ book, expanded, liked, onExpandedChange, onLikeTo
     >
       <div className="relative w-fit self-start md:self-auto">
         <BookCover title={book.title} src={book.thumbnail} size={expanded ? "large" : "small"} />
-        <div className="absolute -top-2 -right-2">
-          <LikeButton liked={liked} onToggle={onLikeToggle} bookTitle={book.title} disabled={disabled} />
-        </div>
+        {onLikeToggle && (
+          <div className="absolute -top-2 -right-2">
+            <LikeButton liked={liked} onToggle={onLikeToggle} bookTitle={book.title} disabled={disabled} />
+          </div>
+        )}
       </div>
       <div className={expanded ? "contents md:block" : "min-w-0"}>
         <div className={`min-w-0 self-center ${expanded ? "md:pt-6" : ""}`}>

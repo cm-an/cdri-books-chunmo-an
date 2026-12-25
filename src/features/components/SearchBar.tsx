@@ -13,6 +13,7 @@ export interface SearchBarProps {
   onSearch: (query: string) => void;
   onAdvancedSearch?: (criteria: AdvancedSearchCriteria) => void;
   heading?: string;
+  headingAs?: "h1" | "h2";
   placeholder?: string;
   disabled?: boolean;
   loading?: boolean;
@@ -27,6 +28,7 @@ export function SearchBar({
   onSearch,
   onAdvancedSearch,
   heading = "도서 검색",
+  headingAs: Heading = "h2",
   placeholder = "검색어 입력",
   disabled = false,
   loading = false,
@@ -69,9 +71,9 @@ export function SearchBar({
 
   return (
     <section className="w-full max-w-[568px]" aria-labelledby={`${id}-heading`}>
-      <h2 id={`${id}-heading`} className="mb-6 text-title2 text-default md:mb-8">
+      <Heading id={`${id}-heading`} className="mb-4 text-title2 leading-9 text-[#1A1E27]">
         {heading}
-      </h2>
+      </Heading>
       <form role="search" aria-label={heading} aria-busy={loading} onSubmit={handleSubmit}>
         <div className="flex items-center gap-2.5 md:gap-4">
           <div
@@ -89,7 +91,7 @@ export function SearchBar({
             }}
           >
             <div className={`absolute top-0 right-0 left-0 rounded-[24px] bg-secondary focus-within:ring-2 focus-within:ring-primary ${showHistory ? "z-20" : "z-0"}`}>
-              <div className="flex h-[50px] min-w-0 items-center px-2">
+              <div className="flex h-[50px] min-w-0 items-center gap-1 pl-[3px] pr-2">
                 <button
                   type="submit"
                   aria-label={loading ? "도서 검색 중" : "도서 검색"}
@@ -161,7 +163,7 @@ export function SearchBar({
             aria-expanded={onAdvancedSearch ? advancedOpen : undefined}
             aria-controls={onAdvancedSearch ? advancedId : undefined}
             disabled={unavailable || !onAdvancedSearch}
-            className="min-h-11 w-[72px] shrink-0 cursor-pointer rounded-lg border border-[var(--text-color-subtitle)] px-1 text-body2 whitespace-nowrap text-secondary outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-50"
+            className="min-h-11 w-[72px] shrink-0 cursor-pointer rounded-lg border border-[var(--text-color-subtitle)] px-1 text-body2 whitespace-nowrap text-secondary outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-50 md:relative md:top-[2px] md:min-h-[35.27px]"
           >
             상세검색
           </button>

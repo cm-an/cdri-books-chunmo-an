@@ -7,9 +7,9 @@ export interface EmptyStateProps {
 
 export function EmptyState({ message = "검색된 결과가 없습니다.", illustration }: EmptyStateProps) {
   return (
-    <div className="flex min-h-60 flex-col items-center justify-center gap-7 px-5 py-16 text-center">
+    <div className="flex flex-col items-center gap-6 text-center">
       {illustration ? <div aria-hidden="true">{illustration}</div> : null}
-      <p className="text-caption leading-6 text-secondary">{message}</p>
+      <p className="text-caption text-secondary">{message}</p>
     </div>
   );
 }

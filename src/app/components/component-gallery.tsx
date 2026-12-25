@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import {
   BookCover,
@@ -75,7 +76,7 @@ export function ComponentGallery() {
             검토용 임시 페이지입니다. 검색·찜 저장·구매 요청은 보내지 않습니다. 검색 기록만 이 브라우저에 저장합니다.
           </p>
           <p className="mt-2 text-body2 leading-6 text-secondary">
-            모바일 배치는 반응형 제안입니다. 검색·삭제 아이콘은 Figma 원본을 사용합니다. 표지·빈 상태 일러스트·펼침 아이콘은 원본 자산 연결 전입니다.
+            모바일 배치는 반응형 제안입니다. 검색·삭제 아이콘은 Figma 원본을 사용합니다. 표지·펼침 아이콘은 원본 자산 연결 전입니다.
           </p>
         </div>
         <button type="button" className={demoButtonClass} onClick={resetExamples}>예시 초기화</button>
@@ -144,8 +145,10 @@ export function ComponentGallery() {
           <p className="mt-3 mb-5 text-body2 leading-6 text-secondary">SearchResultCount · EmptyState — 일러스트는 illustration 슬롯으로 전달합니다.</p>
           <div className={previewClass}>
             <div className="px-5 pt-6 md:px-8"><SearchResultCount total={0} /></div>
-            <EmptyState />
-            <div className="border-t border-default"><EmptyState message="찜한 책이 없습니다." /></div>
+            <div className="py-16">
+              <EmptyState illustration={<Image src="/images/icon_book.png" alt="" width={80} height={80} unoptimized />} />
+            </div>
+            <div className="border-t border-default py-16"><EmptyState message="찜한 책이 없습니다." /></div>
           </div>
         </section>
 
