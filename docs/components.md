@@ -10,6 +10,7 @@ Figma Elements 검토안의 구성과 기존 디자인 토큰·Noto Sans KR·찜
 | BookNavigation | 검색/찜 메뉴. `activeTab`, `onTabChange` |
 | SearchBar | 제목·입력·검색·상세검색·기록 표시. `value`, `onValueChange`, `onSearch`, `onAdvancedSearch`, `disabled`, `loading`, `searchIcon`, `history`, `onHistoryRemove` |
 | SearchHistory | 검색 기록 목록과 항목별 삭제. `items`, `onSelect`, `onRemove`, `onReturnToInput` |
+| AdvancedSearchPopup | 버튼 아래의 상세검색 팝업. `id`, `anchorRef`, `onSearch`, `onOpenChange`, `disabled` |
 | EmptyState | 빈 상태 문구와 선택적 일러스트. `message`, `illustration` |
 | SearchResultCount | 결과 개수. `total` |
 | BookListItem | 같은 도서의 접힘/펼침 공용. `book`, `expanded`, `liked`, 이벤트 콜백 |
@@ -20,7 +21,7 @@ Figma Elements 검토안의 구성과 기존 디자인 토큰·Noto Sans KR·찜
 ## 상태와 동작
 
 - 검색어·탭·찜·상세 펼침은 사용하는 화면에서 관리한다. UI 컴포넌트는 API, React Query, 라우터와 저장 방식에 의존하지 않는다. 검색 기록 저장은 별도 `useSearchHistory` 훅에서 담당한다.
-- SearchBar는 Enter와 검색 버튼으로 공백을 제거한 검색어를 전달한다. 빈 검색어 또는 비활성/검색 중 상태에서는 전달하지 않는다. 상세검색 콜백이 없으면 해당 버튼은 비활성이다.
+- SearchBar는 Enter와 검색 버튼으로 공백을 제거한 검색어를 전달한다. 빈 검색어 또는 비활성/검색 중 상태에서는 전달하지 않는다. `onAdvancedSearch`를 제공하면 상세검색 팝업을 열고, 팝업의 검색 버튼에서 `{ field, query }`를 전달한다. 콜백이 없으면 상세검색 버튼은 비활성이다.
 - 검색 버튼은 기본·검색 중·비활성 상태 모두 원본 30×30 검색 SVG를 표시한다. “검색 중”은 접근 가능한 이름과 aria-busy로 전달한다. 기본 placeholder는 가이드 주석의 “검색어 입력”이다.
 - BookListItem은 두 상태에서 같은 book을 표시한다. `onExpandedChange`에 다음 boolean을 전달하고, 찜 이벤트는 `onLikeToggle`로 전달한다. 동시에 몇 개를 펼칠지는 목록에서 정한다.
 - 구매 버튼은 `onPurchase(book)` 이벤트만 전달한다. 콜백이 없으면 비활성이고 외부 이동이나 구매 처리는 하지 않는다.
@@ -38,9 +39,31 @@ Figma Elements 검토안의 구성과 기존 디자인 토큰·Noto Sans KR·찜
 
 ## 원본 자산
 
-찜 아이콘과 검색·기록 삭제 아이콘은 원본 SVG를 재사용한다. 검색 아이콘은 757:979의 Icon 인스턴스(30×30), 삭제 아이콘은 3000:632의 close 인스턴스(24×24)에서 내보냈다. path와 viewBox는 그대로 유지하고 currentColor로 색상만 전달한다.
+찜 아이콘과 검색·기록 삭제 아이콘은 원본 SVG를 재사용한다. 검색 아이콘은 757:979의 Icon 인스턴스(30×30), 삭제 아이콘은 3000:632의 close 인스턴스(24×24)에서 내보냈다. 팝업의 조건 선택 화살표는 3004:829(Group 81), 닫기 아이콘은 3004:810(Icon)에서 내보낸 20×20 SVG다. path와 viewBox는 그대로 유지하고 currentColor로 색상만 전달한다.
 
 개별 표지·빈 상태 일러스트·펼침 아이콘은 아직 확보하지 못했다. 임의로 원본을 재현하지 않고, 표지는 대체 표시, 일러스트는 슬롯, 펼침은 텍스트 버튼을 사용한다.
+
+## 상세검색 팝업
+
+원본: [Figma 상세 검색 가이드 18:608](https://www.figma.com/design/VHM0w7IBWLaaCJp0l9Mkff/certicos-Books?node-id=18-608).
+
+- 버튼 아래에 뜨는 비모달 팝업이다. 원본 패널 360×160px, 모서리 8px, 흰 배경, 그림자 `0 4px 14px 6px rgba(151,151,151,0.15)`를 사용한다.
+- 조건 영역은 100×36px, 검색어 영역은 208×36px이며 간격은 4px다. 검색 버튼은 312×36px이다. 모바일에서는 화면 가장자리 16px을 확보해 폭을 줄인다. 화면 아래 공간이 부족하면 버튼 위로 위치를 보정한다.
+- 조건은 제목(`title`)·저자명(`author`)·출판사(`publisher`)다. 선택 중인 값은 트리거에 표시하고, 드롭다운에는 나머지 두 옵션을 표시한다. 이 값들은 UI용 식별자이며 API 파라미터로 매핑하지 않는다.
+- 검색 버튼과 Enter는 공백을 제거한 `{ field, query }`를 전달하면서 팝업을 닫는다. 빈 검색어는 전달하지 않는다. 모음집에서는 마지막 동작에 조건만 표시하며 API를 호출하거나 일반 검색 기록에 추가하지 않는다.
+- 닫기 버튼·Escape·바깥 클릭으로 닫을 수 있다. 닫기 버튼과 검색 버튼으로 닫으면 트리거로 포커스를 돌려준다. 조건 선택은 방향키·Home/End·Enter/Space로 조작할 수 있고, 옵션 목록에서 Escape는 목록만 닫는다.
+- 다시 열 때 제목/빈 검색어로 초기화한다. 팝업은 브라우저의 기본 Popover API를 사용하며, 폼은 일반 검색 폼과 분리해 중첩하지 않는다.
+
+```tsx
+<SearchBar
+  value={query}
+  onValueChange={setQuery}
+  onSearch={handleSearch}
+  onAdvancedSearch={({ field, query }) => {
+    // 화면에서 선택된 조건을 처리한다.
+  }}
+/>
+```
 
 ## 검색 기록
 

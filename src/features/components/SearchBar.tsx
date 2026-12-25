@@ -4,12 +4,13 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { IconSearch } from "@/icons/common";
 import { SearchHistory } from "./SearchHistory";
 import { normalizeSearchHistory } from "./useSearchHistory";
+import { AdvancedSearchPopup, type AdvancedSearchCriteria } from "./AdvancedSearchPopup";
 
 export interface SearchBarProps {
   value: string;
   onValueChange: (value: string) => void;
   onSearch: (query: string) => void;
-  onAdvancedSearch?: () => void;
+  onAdvancedSearch?: (criteria: AdvancedSearchCriteria) => void;
   heading?: string;
   placeholder?: string;
   disabled?: boolean;
@@ -35,11 +36,14 @@ export function SearchBar({
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
+  const advancedButtonRef = useRef<HTMLButtonElement>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const unavailable = disabled || loading;
   const items = normalizeSearchHistory(history);
   const showHistory = historyOpen && !unavailable && items.length > 0;
   const historyId = `${id}-history`;
+  const advancedId = `${id}-advanced`;
 
   useEffect(() => {
     if (!showHistory) return;
@@ -142,8 +146,13 @@ export function SearchBar({
             </div>
           </div>
           <button
+            ref={advancedButtonRef}
             type="button"
-            onClick={onAdvancedSearch}
+            popoverTarget={onAdvancedSearch ? advancedId : undefined}
+            onClick={() => setHistoryOpen(false)}
+            aria-haspopup={onAdvancedSearch ? "dialog" : undefined}
+            aria-expanded={onAdvancedSearch ? advancedOpen : undefined}
+            aria-controls={onAdvancedSearch ? advancedId : undefined}
             disabled={unavailable || !onAdvancedSearch}
             className="min-h-11 w-[72px] shrink-0 cursor-pointer rounded-lg border border-[var(--text-color-subtitle)] px-1 text-body2 whitespace-nowrap text-secondary outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-50"
           >
@@ -151,6 +160,15 @@ export function SearchBar({
           </button>
         </div>
       </form>
+      {onAdvancedSearch ? (
+        <AdvancedSearchPopup
+          id={advancedId}
+          anchorRef={advancedButtonRef}
+          onSearch={onAdvancedSearch}
+          onOpenChange={setAdvancedOpen}
+          disabled={unavailable}
+        />
+      ) : null}
     </section>
   );
 }

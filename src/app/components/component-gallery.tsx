@@ -12,6 +12,7 @@ import {
   SiteHeader,
   useSearchHistory,
   SEARCH_HISTORY_LIMIT,
+  ADVANCED_SEARCH_OPTIONS,
   type BookItem,
   type BookTab,
 } from "@/features/components";
@@ -88,7 +89,7 @@ export function ComponentGallery() {
       <div className="space-y-12">
         <section id="header-search" aria-labelledby="header-search-heading">
           <h2 id="header-search-heading" className="text-title2 leading-7">헤더·메뉴·검색</h2>
-          <p className="mt-3 mb-5 text-body2 leading-6 text-secondary">SiteHeader · BookNavigation · SearchBar · SearchHistory</p>
+          <p className="mt-3 mb-5 text-body2 leading-6 text-secondary">SiteHeader · BookNavigation · SearchBar · SearchHistory · AdvancedSearchPopup</p>
           <div className="mb-5 flex flex-wrap items-center gap-3">
             <label htmlFor="search-state" className="text-body2">검색 입력 상태</label>
             <select
@@ -121,7 +122,10 @@ export function ComponentGallery() {
                   addHistory(value);
                   setAction(`검색 이벤트: “${value}”`);
                 }}
-                onAdvancedSearch={() => setAction("상세검색 버튼을 눌렀습니다.")}
+                onAdvancedSearch={({ field, query }) => {
+                  const label = ADVANCED_SEARCH_OPTIONS.find((option) => option.value === field)?.label;
+                  setAction(`상세검색 이벤트: ${label} · “${query}”`);
+                }}
                 loading={searchState === "loading"}
                 disabled={searchState === "disabled"}
                 history={history}
@@ -130,6 +134,7 @@ export function ComponentGallery() {
             </div>
           </div>
           <p className="mt-4 text-body2 leading-6 text-secondary">검색창에 포커스하면 기록이 펼쳐집니다. 기록 선택으로 다시 검색하고, X로 해당 기록을 삭제할 수 있습니다. 최대 8개를 최신순으로 보관하며, 예시 초기화나 새로고침 후에도 기록은 유지됩니다.</p>
+          <p className="mt-2 text-body2 leading-6 text-secondary">상세검색 버튼에서 제목·저자명·출판사를 선택해 검색해 보세요. 팝업이 닫히고 위의 마지막 동작에 조건이 표시됩니다. API 요청은 보내지 않습니다.</p>
         </section>
 
         <section id="empty-states" aria-labelledby="empty-heading">

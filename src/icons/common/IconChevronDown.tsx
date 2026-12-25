@@ -1,0 +1,20 @@
+import type { SVGProps } from "react";
+
+export default function IconChevronDown(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      color="#B1B8C0"
+      aria-hidden={props["aria-label"] ? undefined : true}
+      role={props["aria-label"] ? "img" : undefined}
+      focusable="false"
+      {...props}
+    >
+      <path d="M5.5 8L9.25 11.75L13 8L14.5 8.75L9.25 14L4 8.75L5.5 8Z" fill="currentColor"/>
+    </svg>
+  );
+}
