@@ -23,11 +23,11 @@ export function BookPrice({ price, salePrice, detailed = false }: BookPriceProps
   }
 
   return (
-    <dl className="grid gap-4">
+    <dl className="grid gap-[18px]">
       {discounted ? (
         <div className="flex items-center justify-between gap-3 md:justify-end">
           <dt className="text-small text-subtitle">원가</dt>
-          <dd className="text-caption text-secondary"><del>{numberFormat.format(original)}원</del></dd>
+          <dd className="text-title3 font-medium text-default"><del>{numberFormat.format(original)}원</del></dd>
         </div>
       ) : null}
       <div className="flex items-center justify-between gap-3 md:justify-end">

@@ -1,8 +1,7 @@
 "use client";
 
-import { skipToken, useQuery } from "@tanstack/react-query";
 import Image from "next/image";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   BookListItem,
   EmptyState,
@@ -12,41 +11,40 @@ import {
   useSearchHistory,
   type SearchHistoryItem,
 } from "@/features/components";
-import { bookSearchParams, searchBooks, type BookSearchParams } from "./searchBooks";
+import { bookSearchParams } from "./searchBooks";
+import { useBookSearch } from "./useBookSearch";
+import { useLikedBooks } from "./useLikedBooks";
 
 export function BookSearchPage() {
   const [input, setInput] = useState("");
-  const [params, setParams] = useState<BookSearchParams | null>(null);
+  const { search, startSearch, listEndRef } = useBookSearch();
+  const { likedIds, toggleLike } = useLikedBooks();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const { history, addHistory, removeHistory } = useSearchHistory();
-  const search = useQuery({
-    queryKey: ["books", params],
-    queryFn: params ? ({ signal }) => searchBooks(params, signal) : skipToken,
-    refetchOnWindowFocus: false,
-    retry: false,
-  });
 
-  const books = search.data?.books ?? [];
-  const showError = search.isError || search.isPaused;
-  const showResults = !search.isFetching && !showError;
+  const pages = search.data?.pages;
+  const books = useMemo(() => {
+    const results = pages?.flatMap((page) => page.books) ?? [];
+    const byId = new Map(results.map((book) => [book.id, book]));
+    return Array.from(byId.values());
+  }, [pages]);
+  const hasBooks = books.length > 0;
+  const showError = !pages && (search.isError || search.isPaused);
+  const showResults = !search.isLoading && !showError;
 
   function submit(item: SearchHistoryItem) {
     const next = bookSearchParams(item);
     setInput(next.query);
     setExpandedId(null);
     addHistory(item);
-    if (params?.query === next.query && params.target === next.target) {
-      void search.refetch();
-    } else {
-      setParams(next);
-    }
+    startSearch(next);
   }
 
   return (
     <>
       <SiteHeader activeTab="search" />
-      <main className="mx-auto max-w-[1008px] px-5 pt-14 pb-16 md:px-6 md:pt-[104px]">
-        <div className="md:pl-9">
+      <main className={`mx-auto max-w-[1008px] px-5 pt-14 pb-16 md:px-6 ${hasBooks ? "md:pt-[76px]" : "md:pt-[104px]"}`}>
+        <div className={hasBooks ? "" : "md:pl-9"}>
           <SearchBar
             headingAs="h1"
             placeholder="검색어를 입력하세요"
@@ -56,17 +54,17 @@ export function BookSearchPage() {
             onAdvancedSearch={submit}
             history={history}
             onHistoryRemove={removeHistory}
-            loading={search.isFetching}
+            loading={search.isLoading}
           />
         </div>
 
         <section aria-label="도서 검색 결과" className="mt-[25px]" aria-busy={search.isFetching}>
-          <div aria-live="polite" className="text-caption leading-6 text-secondary md:pl-9">
-            {search.isFetching && <p>도서를 검색하고 있습니다.</p>}
+          <div aria-live="polite" className={`text-caption leading-6 text-secondary ${hasBooks ? "" : "md:pl-9"}`}>
+            {search.isLoading && <p>도서를 검색하고 있습니다.</p>}
             {showError && <p>도서를 불러오지 못했습니다. 잠시 후 다시 검색해 주세요.</p>}
-            {showResults && <SearchResultCount total={search.data?.total ?? 0} />}
+            {showResults && <SearchResultCount total={pages?.[0].total ?? 0} />}
           </div>
-          {showResults && books.length === 0 && (
+          {showResults && !hasBooks && (
             <div className="mt-20 md:mt-[120px] md:pl-[60px]">
               <EmptyState
                 illustration={
@@ -75,20 +73,38 @@ export function BookSearchPage() {
               />
             </div>
           )}
-          {showResults && books.length > 0 && (
-            <div className="mt-6">
+          {hasBooks && (
+            <div className="mt-6 md:mt-9">
               {books.map((book) => (
                 <BookListItem
                   key={book.id}
                   book={book}
                   expanded={expandedId === book.id}
                   onExpandedChange={(open) => setExpandedId(open ? book.id : null)}
-                  liked={false}
+                  liked={likedIds.has(book.id)}
+                  onLikeToggle={() => toggleLike(book)}
                   onPurchase={/^https?:\/\//i.test(book.url)
                     ? () => window.open(book.url, "_blank", "noopener,noreferrer")
                     : undefined}
                 />
               ))}
+              {search.hasNextPage && <div ref={listEndRef} aria-hidden="true" className="h-px" />}
+              <div role="status" className="text-center text-body2 leading-6 text-secondary">
+                {search.isFetchingNextPage && <p className="pt-6">도서를 더 불러오고 있습니다.</p>}
+                {search.isPaused && <p className="pt-6">네트워크 연결을 기다리고 있습니다.</p>}
+                {search.isFetchNextPageError && (
+                  <div className="pt-6">
+                    도서를 더 불러오지 못했습니다.
+                    <button
+                      type="button"
+                      className="ml-3 min-h-11 cursor-pointer px-2 text-primary underline"
+                      onClick={() => void search.fetchNextPage({ cancelRefetch: false })}
+                    >
+                      다시 시도
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </section>

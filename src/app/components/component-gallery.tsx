@@ -76,7 +76,7 @@ export function ComponentGallery() {
             검토용 임시 페이지입니다. 검색·찜 저장·구매 요청은 보내지 않습니다. 검색 기록만 이 브라우저에 저장합니다.
           </p>
           <p className="mt-2 text-body2 leading-6 text-secondary">
-            모바일 배치는 반응형 제안입니다. 검색·삭제 아이콘은 Figma 원본을 사용합니다. 표지·펼침 아이콘은 원본 자산 연결 전입니다.
+            모바일 배치는 반응형 제안입니다. 검색·삭제·찜 아이콘은 Figma 원본을 사용합니다. 상세보기는 조건 선택 화살표를 재사용합니다.
           </p>
         </div>
         <button type="button" className={demoButtonClass} onClick={resetExamples}>예시 초기화</button>
