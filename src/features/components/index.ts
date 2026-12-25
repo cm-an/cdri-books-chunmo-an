@@ -9,4 +9,5 @@ export { SearchResultCount, type SearchResultCountProps } from "./SearchResultCo
 export { SiteHeader, type SiteHeaderProps } from "./SiteHeader";
 export { SearchHistory, type SearchHistoryProps } from "./SearchHistory";
 export { useSearchHistory, SEARCH_HISTORY_LIMIT } from "./useSearchHistory";
-export { AdvancedSearchPopup, ADVANCED_SEARCH_OPTIONS, type AdvancedSearchPopupProps, type AdvancedSearchCriteria, type AdvancedSearchField } from "./AdvancedSearchPopup";
+export { AdvancedSearchPopup, type AdvancedSearchPopupProps } from "./AdvancedSearchPopup";
+export { ADVANCED_SEARCH_OPTIONS, type AdvancedSearchCriteria, type AdvancedSearchField, type SearchHistoryItem } from "./searchCriteria";

@@ -2,19 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from "react";
 import { IconChevronDown, IconCloseSmall } from "@/icons/common";
-
-export const ADVANCED_SEARCH_OPTIONS = [
-  { value: "title", label: "제목" },
-  { value: "author", label: "저자명" },
-  { value: "publisher", label: "출판사" },
-] as const;
-
-export type AdvancedSearchField = (typeof ADVANCED_SEARCH_OPTIONS)[number]["value"];
-
-export interface AdvancedSearchCriteria {
-  field: AdvancedSearchField;
-  query: string;
-}
+import { ADVANCED_SEARCH_OPTIONS, type AdvancedSearchField, type AdvancedSearchCriteria } from "./searchCriteria";
 
 export interface AdvancedSearchPopupProps {
   id: string;

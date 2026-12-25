@@ -122,7 +122,9 @@ export function ComponentGallery() {
                   addHistory(value);
                   setAction(`검색 이벤트: “${value}”`);
                 }}
-                onAdvancedSearch={({ field, query }) => {
+                onAdvancedSearch={(criteria) => {
+                  addHistory(criteria);
+                  const { field, query } = criteria;
                   const label = ADVANCED_SEARCH_OPTIONS.find((option) => option.value === field)?.label;
                   setAction(`상세검색 이벤트: ${label} · “${query}”`);
                 }}
@@ -133,8 +135,8 @@ export function ComponentGallery() {
               />
             </div>
           </div>
-          <p className="mt-4 text-body2 leading-6 text-secondary">검색창에 포커스하면 기록이 펼쳐집니다. 기록 선택으로 다시 검색하고, X로 해당 기록을 삭제할 수 있습니다. 최대 8개를 최신순으로 보관하며, 예시 초기화나 새로고침 후에도 기록은 유지됩니다.</p>
-          <p className="mt-2 text-body2 leading-6 text-secondary">상세검색 버튼에서 제목·저자명·출판사를 선택해 검색해 보세요. 팝업이 닫히고 위의 마지막 동작에 조건이 표시됩니다. API 요청은 보내지 않습니다.</p>
+          <p className="mt-4 text-body2 leading-6 text-secondary">검색창에 포커스하면 기록이 펼쳐집니다. 일반 검색과 상세검색을 합쳐 최근 8개를 보관합니다. 기록을 누르면 같은 조건으로 다시 검색하고, X를 누르면 해당 기록만 삭제합니다.</p>
+          <p className="mt-2 text-body2 leading-6 text-secondary">상세검색 버튼에서 제목·저자명·출판사를 선택해 검색해 보세요. 검색 기록에 조건이 함께 표시됩니다. 선택한 조건과 검색어는 위의 마지막 동작에서 확인할 수 있습니다.</p>
         </section>
 
         <section id="empty-states" aria-labelledby="empty-heading">

@@ -4,7 +4,8 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { IconSearch } from "@/icons/common";
 import { SearchHistory } from "./SearchHistory";
 import { normalizeSearchHistory } from "./useSearchHistory";
-import { AdvancedSearchPopup, type AdvancedSearchCriteria } from "./AdvancedSearchPopup";
+import { AdvancedSearchPopup } from "./AdvancedSearchPopup";
+import type { AdvancedSearchCriteria, SearchHistoryItem } from "./searchCriteria";
 
 export interface SearchBarProps {
   value: string;
@@ -16,8 +17,8 @@ export interface SearchBarProps {
   disabled?: boolean;
   loading?: boolean;
   searchIcon?: ReactNode;
-  history?: readonly string[];
-  onHistoryRemove?: (query: string) => void;
+  history?: readonly SearchHistoryItem[];
+  onHistoryRemove?: (item: SearchHistoryItem) => void;
 }
 
 export function SearchBar({
@@ -40,7 +41,7 @@ export function SearchBar({
   const [historyOpen, setHistoryOpen] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const unavailable = disabled || loading;
-  const items = normalizeSearchHistory(history);
+  const items = normalizeSearchHistory(history).filter((item) => typeof item === "string" || onAdvancedSearch);
   const showHistory = historyOpen && !unavailable && items.length > 0;
   const historyId = `${id}-history`;
   const advancedId = `${id}-advanced`;
@@ -132,14 +133,20 @@ export function SearchBar({
                   id={historyId}
                   items={items}
                   onReturnToInput={() => inputRef.current?.focus()}
-                  onSelect={(query) => {
+                  onSelect={(item) => {
                     inputRef.current?.focus();
-                    onValueChange(query);
-                    search(query);
+                    setHistoryOpen(false);
+                    if (typeof item === "string") {
+                      onValueChange(item);
+                      onSearch(item);
+                    } else {
+                      onValueChange(item.query);
+                      onAdvancedSearch?.(item);
+                    }
                   }}
-                  onRemove={onHistoryRemove ? (query) => {
+                  onRemove={onHistoryRemove ? (item) => {
                     inputRef.current?.focus();
-                    onHistoryRemove(query);
+                    onHistoryRemove(item);
                   } : undefined}
                 />
               ) : null}
