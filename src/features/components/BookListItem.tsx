@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { memo, useId, useRef } from "react";
 import { IconChevronDown } from "@/icons/common";
 import { BookCover } from "./BookCover";
 import { BookPrice } from "./BookPrice";
@@ -11,6 +11,7 @@ export interface BookItem {
   title: string;
   authors: readonly string[];
   thumbnail?: string;
+  url?: string;
   contents?: string;
   price?: number | null;
   salePrice?: number | null;
@@ -20,15 +21,15 @@ export interface BookListItemProps {
   book: BookItem;
   expanded: boolean;
   liked: boolean;
-  onExpandedChange: (expanded: boolean) => void;
-  onLikeToggle?: () => void;
+  onExpandedChange: (expanded: boolean, bookId: string) => void;
+  onLikeToggle?: (book: BookItem) => void;
   onPurchase?: (book: BookItem) => void;
   disabled?: boolean;
 }
 
 const actionClass = "min-h-12 cursor-pointer rounded-lg px-2 text-caption leading-5 outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-50";
 
-export function BookListItem({
+export const BookListItem = memo(function BookListItem({
   book,
   expanded,
   liked,
@@ -43,7 +44,7 @@ export function BookListItem({
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   function toggleDetails() {
-    onExpandedChange(!expanded);
+    onExpandedChange(!expanded, book.id);
     // 앞선 행이 접히면서 선택한 책이 화면 위로 밀려날 수 있다.
     requestAnimationFrame(() => {
       const row = toggleRef.current?.closest("article");
@@ -57,7 +58,7 @@ export function BookListItem({
       type="button"
       aria-label={`${book.title} 상세 ${expanded ? "접기" : "보기"}`}
       aria-expanded={expanded}
-      aria-controls={detailsId}
+      aria-controls={expanded ? detailsId : undefined}
       disabled={disabled}
       ref={toggleRef}
       onClick={toggleDetails}
@@ -90,7 +91,7 @@ export function BookListItem({
         <BookCover title={book.title} src={book.thumbnail} size={expanded ? "large" : "small"} />
         {onLikeToggle && (
           <div className={expanded ? "absolute -top-0.5 -right-0.5" : "absolute -top-3.5 -right-3.5 [&_svg]:size-4"}>
-            <LikeButton liked={liked} onToggle={onLikeToggle} bookTitle={book.title} disabled={disabled} />
+            <LikeButton liked={liked} onToggle={() => onLikeToggle(book)} bookTitle={book.title} disabled={disabled} />
           </div>
         )}
       </div>
@@ -111,12 +112,14 @@ export function BookListItem({
             </p>
           </div>
         </div>
-        <section id={detailsId} hidden={!expanded} aria-label={`${book.title} 책 소개`} className="col-span-full md:mt-5">
-          <h4 className="text-body2-bold leading-5 text-default">책 소개</h4>
-          <p className="mt-3 max-w-[360px] text-body2 leading-6 whitespace-pre-line wrap-anywhere text-default md:text-small md:leading-4">
-            {book.contents?.trim() || "책 소개가 없습니다."}
-          </p>
-        </section>
+        {expanded && (
+          <section id={detailsId} aria-label={`${book.title} 책 소개`} className="col-span-full md:mt-5">
+            <h4 className="text-body2-bold leading-5 text-default">책 소개</h4>
+            <p className="mt-3 max-w-[360px] text-body2 leading-6 whitespace-pre-line wrap-anywhere text-default md:text-small md:leading-4">
+              {book.contents?.trim() || "책 소개가 없습니다."}
+            </p>
+          </section>
+        )}
       </div>
       {expanded ? (
         <div className="col-span-full grid grid-cols-2 gap-x-3 gap-y-6 md:col-span-1 md:flex md:flex-col md:pt-0.5">
@@ -134,4 +137,4 @@ export function BookListItem({
       )}
     </article>
   );
-}
+});

@@ -28,7 +28,7 @@ export function useBookSearch() {
         observer.disconnect();
         void fetchNextPage({ cancelRefetch: false });
       }
-    }, { rootMargin: "0px 0px 200px" });
+    }, { rootMargin: "0px 0px 100px" });
 
     observer.observe(end);
     return () => observer.disconnect();

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   BookListItem,
   EmptyState,
@@ -9,11 +9,16 @@ import {
   SearchResultCount,
   SiteHeader,
   useSearchHistory,
+  type BookItem,
   type SearchHistoryItem,
 } from "@/features/components";
 import { bookSearchParams } from "./searchBooks";
 import { useBookSearch } from "./useBookSearch";
 import { useLikedBooks } from "./useLikedBooks";
+
+function openPurchasePage({ url }: BookItem) {
+  if (url) window.open(url, "_blank", "noopener,noreferrer");
+}
 
 export function BookSearchPage() {
   const [input, setInput] = useState("");
@@ -31,6 +36,10 @@ export function BookSearchPage() {
   const hasBooks = books.length > 0;
   const showError = !pages && (search.isError || search.isPaused);
   const showResults = !search.isLoading && !showError;
+
+  const handleExpandedChange = useCallback((open: boolean, bookId: string) => {
+    setExpandedId(open ? bookId : null);
+  }, []);
 
   function submit(item: SearchHistoryItem) {
     const next = bookSearchParams(item);
@@ -80,12 +89,10 @@ export function BookSearchPage() {
                   key={book.id}
                   book={book}
                   expanded={expandedId === book.id}
-                  onExpandedChange={(open) => setExpandedId(open ? book.id : null)}
+                  onExpandedChange={handleExpandedChange}
                   liked={likedIds.has(book.id)}
-                  onLikeToggle={() => toggleLike(book)}
-                  onPurchase={/^https?:\/\//i.test(book.url)
-                    ? () => window.open(book.url, "_blank", "noopener,noreferrer")
-                    : undefined}
+                  onLikeToggle={toggleLike}
+                  onPurchase={/^https?:\/\//i.test(book.url) ? openPurchasePage : undefined}
                 />
               ))}
               {search.hasNextPage && <div ref={listEndRef} aria-hidden="true" className="h-px" />}

@@ -23,9 +23,9 @@ Figma Elements 검토안의 구성과 기존 디자인 토큰·Noto Sans KR·찜
 - 검색어·탭·찜·상세 펼침은 사용하는 화면에서 관리한다. UI 컴포넌트는 API, React Query, 라우터와 저장 방식에 의존하지 않는다. 검색 기록 저장은 별도 `useSearchHistory` 훅에서 담당한다.
 - SearchBar는 Enter와 검색 버튼으로 공백을 제거한 검색어를 전달한다. 빈 검색어 또는 비활성/검색 중 상태에서는 전달하지 않는다. `onAdvancedSearch`를 제공하면 상세검색 팝업을 열고, 팝업의 검색 버튼에서 `{ field, query }`를 전달한다. 콜백이 없으면 상세검색 버튼은 비활성이다.
 - 검색 버튼은 기본·검색 중·비활성 상태 모두 원본 30×30 검색 SVG를 표시한다. “검색 중”은 접근 가능한 이름과 aria-busy로 전달한다. 기본 placeholder는 가이드 주석의 “검색어 입력”이다.
-- BookListItem은 두 상태에서 같은 book을 표시한다. `onExpandedChange`에 다음 boolean을 전달하고, 찜 이벤트는 `onLikeToggle`로 전달한다. 동시에 몇 개를 펼칠지는 목록에서 정한다.
+- BookListItem은 두 상태에서 같은 book을 표시한다. 펼칠 때만 책 소개를 렌더링한다. 상세보기는 `onExpandedChange(expanded, bookId)`, 찜은 `onLikeToggle(book)`으로 전달한다. 동시에 몇 개를 펼칠지는 목록에서 정한다.
 - 구매 버튼은 `onPurchase(book)` 이벤트만 전달한다. 콜백이 없으면 비활성이고 외부 이동이나 구매 처리는 하지 않는다.
-- LikeButton은 `aria-pressed`, 상세보기 버튼은 `aria-expanded`/`aria-controls`를 제공한다. 버튼들은 키보드 포커스를 표시한다.
+- LikeButton은 `aria-pressed`, 상세보기 버튼은 `aria-expanded`를 제공하고 펼친 상태에서 `aria-controls`로 책 소개를 가리킨다. 버튼들은 키보드 포커스를 표시한다.
 - 가격은 유효한 판매가를 우선하고 없으면 정가를 표시한다. 0원은 유효하며 음수·비유한 값·누락은 가격 없음으로 처리한다. 원가 취소선은 판매가가 정가보다 낮을 때만 표시한다.
 - BookCover는 이미지가 없거나 로딩에 실패하면 “표지 없음”을 표시한다. 새 src를 받으면 다시 렌더링한다. `next/image`의 unoptimized 모드로 원본을 표시하며 이미지 최적화 API를 사용하지 않는다.
 
@@ -34,7 +34,7 @@ Figma Elements 검토안의 구성과 기존 디자인 토큰·Noto Sans KR·찜
 [Figma 2번](https://www.figma.com/design/VHM0w7IBWLaaCJp0l9Mkff/certicos-Books?node-id=18-994)의 [검색 결과 화면](https://www.figma.com/design/VHM0w7IBWLaaCJp0l9Mkff/certicos-Books?node-id=18-805)을 기준으로 한다.
 
 - 검색어와 조건을 React Query 키에 함께 넣는다. 같은 조건으로 다시 검색할 때도 첫 페이지부터 보여준다.
-- `useBookSearch`는 목록 끝이 화면에서 200px 이내로 들어오면 10권씩 더 요청한다. 마지막 페이지이거나 50페이지에 도달하면 요청을 멈춘다. 추가 요청에 실패하면 기존 목록 아래에서 해당 페이지만 다시 시도할 수 있다.
+- `useBookSearch`는 목록 끝이 화면에서 100px 이내로 들어오면 10권씩 더 요청한다. 마지막 페이지이거나 50페이지에 도달하면 요청을 멈춘다. 추가 요청에 실패하면 기존 목록 아래에서 해당 페이지만 다시 시도할 수 있다.
 - 총 건수는 첫 응답의 `meta.total_count`를 표시한다. 책은 ISBN으로 구분하고 ISBN이 없으면 상세 URL을 사용한다. 여러 페이지에 걸쳐 중복된 책은 한 번만 표시한다.
 - 한 번에 한 권만 펼친다. 상세보기 화살표는 상세검색의 조건 선택 아이콘을 재사용한다. 찜한 책은 이 브라우저의 `cdri-books:liked-books:v1`에 저장한다.
 
