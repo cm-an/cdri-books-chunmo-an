@@ -1,29 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from "react";
-import { IconChevronDown, IconCloseSmall } from "@/icons/common";
-import { ADVANCED_SEARCH_OPTIONS, type AdvancedSearchField, type AdvancedSearchCriteria } from "./searchCriteria";
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type RefObject } from "react";
+import { IconCloseSmall } from "@/icons/common";
+import { SearchConditionSelect } from "./SearchConditionSelect";
+import type { AdvancedSearchField, AdvancedSearchCriteria } from "./searchCriteria";
 
 export interface AdvancedSearchPopupProps {
   id: string;
   anchorRef: RefObject<HTMLButtonElement | null>;
   onSearch: (criteria: AdvancedSearchCriteria) => void;
-  onOpenChange?: (open: boolean) => void;
-  disabled?: boolean;
+  onOpenChange: (open: boolean) => void;
+  disabled: boolean;
 }
 
-export function AdvancedSearchPopup({ id, anchorRef, onSearch, onOpenChange, disabled = false }: AdvancedSearchPopupProps) {
+export function AdvancedSearchPopup({ id, anchorRef, onSearch, onOpenChange, disabled }: AdvancedSearchPopupProps) {
   const inputId = useId();
   const popupRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const conditionRef = useRef<HTMLDivElement>(null);
-  const conditionButtonRef = useRef<HTMLButtonElement>(null);
   const [field, setField] = useState<AdvancedSearchField>("title");
   const [query, setQuery] = useState("");
   const [optionsOpen, setOptionsOpen] = useState(false);
-  const selected = ADVANCED_SEARCH_OPTIONS.find((option) => option.value === field)!;
-  const availableOptions = ADVANCED_SEARCH_OPTIONS.filter((option) => option.value !== field);
-  const optionsId = `${inputId}-options`;
 
   const positionPopup = useCallback(() => {
     const popup = popupRef.current;
@@ -67,30 +63,6 @@ export function AdvancedSearchPopup({ id, anchorRef, onSearch, onOpenChange, dis
     onSearch({ field, query: value });
   }
 
-  function openOptions(last = false) {
-    setOptionsOpen(true);
-    requestAnimationFrame(() => {
-      const options = conditionRef.current?.querySelectorAll<HTMLButtonElement>('[role="option"]');
-      options?.[last ? options.length - 1 : 0]?.focus();
-    });
-  }
-
-  function handleOptionKeys(event: KeyboardEvent<HTMLUListElement>) {
-    const options = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]'));
-    const current = options.indexOf(event.target as HTMLButtonElement);
-    if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      setOptionsOpen(false);
-      conditionButtonRef.current?.focus();
-    } else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
-      event.preventDefault();
-      const next = event.key === "Home" ? 0 : event.key === "End" ? options.length - 1
-        : (current + (event.key === "ArrowDown" ? 1 : -1) + options.length) % options.length;
-      options[next]?.focus();
-    }
-  }
-
   return (
     <div
       id={id}
@@ -112,7 +84,7 @@ export function AdvancedSearchPopup({ id, anchorRef, onSearch, onOpenChange, dis
           positionPopup();
           inputRef.current?.focus({ preventScroll: true });
         } else setOptionsOpen(false);
-        onOpenChange?.(open);
+        onOpenChange(open);
       }}
       className="fixed inset-auto m-0 h-40 w-[360px] max-w-[calc(100vw-32px)] overflow-visible rounded-lg border-0 bg-default p-0 text-default shadow-[0_4px_14px_6px_rgba(151,151,151,0.15)]"
     >
@@ -126,64 +98,12 @@ export function AdvancedSearchPopup({ id, anchorRef, onSearch, onOpenChange, dis
       </button>
       <form aria-label="상세검색 조건" onSubmit={handleSubmit} className="px-6 py-9">
         <div className="mb-4 grid grid-cols-[100px_minmax(0,1fr)] gap-1">
-          <div
-            ref={conditionRef}
-            className="relative"
-            onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget)) setOptionsOpen(false);
-            }}
-          >
-            <button
-              ref={conditionButtonRef}
-              type="button"
-              aria-label={`검색 조건: ${selected.label}`}
-              aria-haspopup="listbox"
-              aria-expanded={optionsOpen}
-              aria-controls={optionsOpen ? optionsId : undefined}
-              onClick={() => setOptionsOpen((previous) => !previous)}
-              onKeyDown={(event) => {
-                if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-                  event.preventDefault();
-                  openOptions(event.key === "ArrowUp");
-                } else if (event.key === "Escape" && optionsOpen) {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  setOptionsOpen(false);
-                }
-              }}
-              className="flex h-9 w-full cursor-pointer items-center justify-between border-b border-default pr-1 pl-2 text-body2-bold leading-5 outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-primary"
-            >
-              {selected.label}<IconChevronDown />
-            </button>
-            {optionsOpen ? (
-              <ul
-                id={optionsId}
-                role="listbox"
-                aria-label="검색 조건"
-                onKeyDown={handleOptionKeys}
-                className="absolute top-full left-0 z-10 mt-1.5 w-full bg-default shadow-[0_0_4px_rgba(0,0,0,0.25)]"
-              >
-                {availableOptions.map((option) => (
-                  <li key={option.value} role="none">
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={false}
-                      tabIndex={-1}
-                      onClick={() => {
-                        setField(option.value);
-                        setOptionsOpen(false);
-                        conditionButtonRef.current?.focus();
-                      }}
-                      className="h-[30px] w-full cursor-pointer px-2 text-left text-body2 leading-[22px] text-subtitle outline-offset-[-2px] hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-2 focus-visible:outline-primary"
-                    >
-                      {option.label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
+          <SearchConditionSelect
+            field={field}
+            onChange={setField}
+            open={optionsOpen}
+            onOpenChange={setOptionsOpen}
+          />
           <label htmlFor={inputId} className="sr-only">상세검색 검색어</label>
           <input
             id={inputId}
