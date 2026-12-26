@@ -24,6 +24,7 @@ export interface BookListItemProps {
   onExpandedChange: (expanded: boolean, bookId: string) => void;
   onLikeToggle?: (book: BookItem) => void;
   onPurchase?: (book: BookItem) => void;
+  animateRemoval?: boolean;
   disabled?: boolean;
 }
 
@@ -36,6 +37,7 @@ export const BookListItem = memo(function BookListItem({
   onExpandedChange,
   onLikeToggle,
   onPurchase,
+  animateRemoval,
   disabled = false,
 }: BookListItemProps) {
   const id = useId();
@@ -91,7 +93,13 @@ export const BookListItem = memo(function BookListItem({
         <BookCover title={book.title} src={book.thumbnail} size={expanded ? "large" : "small"} />
         {onLikeToggle && (
           <div className={expanded ? "absolute -top-0.5 -right-0.5" : "absolute -top-3.5 -right-3.5 [&_svg]:size-4"}>
-            <LikeButton liked={liked} onToggle={() => onLikeToggle(book)} bookTitle={book.title} disabled={disabled} />
+            <LikeButton
+              liked={liked}
+              onToggle={() => onLikeToggle(book)}
+              bookTitle={book.title}
+              animateRemoval={animateRemoval}
+              disabled={disabled}
+            />
           </div>
         )}
       </div>

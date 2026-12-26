@@ -1,30 +1,24 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
-  BookListItem,
   EmptyState,
   SearchBar,
   SearchResultCount,
   SiteHeader,
   useSearchHistory,
-  type BookItem,
   type SearchHistoryItem,
 } from "@/features/components";
+import { BookList } from "./BookList";
 import { bookSearchParams } from "./searchBooks";
 import { useBookSearch } from "./useBookSearch";
 import { useLikedBooks } from "./useLikedBooks";
 
-function openPurchasePage({ url }: BookItem) {
-  if (url) window.open(url, "_blank", "noopener,noreferrer");
-}
-
 export function BookSearchPage() {
-  const [input, setInput] = useState("");
-  const { search, startSearch, listEndRef } = useBookSearch();
+  const { search, startSearch, listEndRef, params } = useBookSearch();
+  const [input, setInput] = useState(params?.target ? "" : params?.query ?? "");
   const { likedIds, toggleLike } = useLikedBooks();
-  const [expandedId, setExpandedId] = useState<string | null>(null);
   const { history, addHistory, removeHistory } = useSearchHistory();
 
   const pages = search.data?.pages;
@@ -37,12 +31,7 @@ export function BookSearchPage() {
   const showError = !pages && (search.isError || search.isPaused);
   const showResults = !search.isLoading && !showError;
 
-  const handleExpandedChange = useCallback((open: boolean, bookId: string) => {
-    setExpandedId(open ? bookId : null);
-  }, []);
-
   function submit(item: SearchHistoryItem) {
-    setExpandedId(null);
     addHistory(item);
     startSearch(bookSearchParams(item));
   }
@@ -81,17 +70,7 @@ export function BookSearchPage() {
           )}
           {hasBooks && (
             <div className="mt-6 md:mt-9">
-              {books.map((book) => (
-                <BookListItem
-                  key={book.id}
-                  book={book}
-                  expanded={expandedId === book.id}
-                  onExpandedChange={handleExpandedChange}
-                  liked={likedIds.has(book.id)}
-                  onLikeToggle={toggleLike}
-                  onPurchase={/^https?:\/\//i.test(book.url) ? openPurchasePage : undefined}
-                />
-              ))}
+              <BookList books={books} likedIds={likedIds} onLikeToggle={toggleLike} />
               {search.hasNextPage && <div ref={listEndRef} aria-hidden="true" className="h-px" />}
               <div role="status" className="text-center text-body2 leading-6 text-secondary">
                 {search.isFetchingNextPage && <p className="pt-6">도서를 더 불러오고 있습니다.</p>}

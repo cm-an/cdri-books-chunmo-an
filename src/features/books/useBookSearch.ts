@@ -1,16 +1,20 @@
-import { skipToken, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { skipToken, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 import { searchBooks, type BookSearchParams } from "./searchBooks";
 
+const lastSearchKey = ["lastBookSearch"] as const;
+
 export function useBookSearch() {
-  const [params, setParams] = useState<BookSearchParams | null>(null);
   const queryClient = useQueryClient();
+  // 찜 목록에서 돌아오면 메모리에 남아 있는 마지막 검색 결과를 보여준다.
+  const { data: params } = useQuery<BookSearchParams>({ queryKey: lastSearchKey, queryFn: skipToken });
   const listEndRef = useRef<HTMLDivElement>(null);
   const search = useInfiniteQuery({
     queryKey: ["books", params],
     queryFn: params ? ({ pageParam, signal }) => searchBooks(params, pageParam, signal) : skipToken,
     initialPageParam: 1,
     getNextPageParam: (lastPage) => lastPage.nextPage,
+    refetchOnMount: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
     retry: false,
@@ -37,8 +41,8 @@ export function useBookSearch() {
   function startSearch(next: BookSearchParams) {
     // 같은 조건으로 다시 검색해도 이전에 불러온 페이지 전체를 재요청하지 않는다.
     void queryClient.resetQueries({ queryKey: ["books", next], exact: true });
-    setParams(next);
+    queryClient.setQueryData(lastSearchKey, next);
   }
 
-  return { search, startSearch, listEndRef };
+  return { search, startSearch, listEndRef, params };
 }
