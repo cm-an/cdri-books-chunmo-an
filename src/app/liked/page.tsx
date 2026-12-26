@@ -4,12 +4,12 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { BookList } from "@/features/books/BookList";
 import { useLikedBooks } from "@/features/books/useLikedBooks";
-import { EmptyState, SearchResultCount, SiteHeader } from "@/features/components";
+import { EmptyState, SearchResultCount, SiteHeader, StorageNotice } from "@/features/components";
 
 const PAGE_SIZE = 10;
 
 export default function LikedBooksPage() {
-  const { likedBooks, likedIds, removeLike, ready } = useLikedBooks();
+  const { likedBooks, likedIds, removeLike, ready, likesSaveFailed } = useLikedBooks();
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const listEndRef = useRef<HTMLDivElement>(null);
   const hasMore = visibleCount < likedBooks.length;
@@ -36,6 +36,7 @@ export default function LikedBooksPage() {
         <div className="mt-3 min-h-6" aria-live="polite">
           {ready && <SearchResultCount label="찜한 책" total={likedBooks.length} />}
         </div>
+        {likesSaveFailed && <StorageNotice name="찜 목록" />}
         {ready && likedBooks.length === 0 && (
           <div className="mt-20 md:mt-[117px] md:pl-[60px]">
             <EmptyState

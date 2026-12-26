@@ -7,6 +7,7 @@ import {
   SearchBar,
   SearchResultCount,
   SiteHeader,
+  StorageNotice,
   useSearchHistory,
   type SearchHistoryItem,
 } from "@/features/components";
@@ -18,8 +19,8 @@ import { useLikedBooks } from "./useLikedBooks";
 export function BookSearchPage() {
   const { search, startSearch, listEndRef, params } = useBookSearch();
   const [input, setInput] = useState(params?.target ? "" : params?.query ?? "");
-  const { likedIds, toggleLike } = useLikedBooks();
-  const { history, addHistory, removeHistory } = useSearchHistory();
+  const { likedIds, toggleLike, likesSaveFailed } = useLikedBooks();
+  const { history, addHistory, removeHistory, historySaveFailed } = useSearchHistory();
 
   const pages = search.data?.pages;
   const books = useMemo(() => {
@@ -49,6 +50,7 @@ export function BookSearchPage() {
             onHistoryRemove={removeHistory}
             loading={search.isLoading}
           />
+          {historySaveFailed && <StorageNotice name="검색 기록" />}
         </div>
 
         <section aria-label="도서 검색 결과" className="mt-[25px]" aria-busy={search.isFetching}>
@@ -66,6 +68,7 @@ export function BookSearchPage() {
               />
             </div>
           )}
+          {likesSaveFailed && <StorageNotice name="찜 목록" />}
           {hasBooks && (
             <div className="mt-6 md:mt-9">
               <BookList books={books} likedIds={likedIds} onLikeToggle={toggleLike} />
