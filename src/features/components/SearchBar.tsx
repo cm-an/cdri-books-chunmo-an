@@ -61,7 +61,14 @@ export function SearchBar({
     const query = value.trim();
     if (unavailable || !query) return;
     setHistoryOpen(false);
+    onValueChange(query);
     onSearch(query);
+  }
+
+  function searchAdvanced(criteria: AdvancedSearchCriteria) {
+    setHistoryOpen(false);
+    onValueChange("");
+    onAdvancedSearch?.(criteria);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -137,14 +144,8 @@ export function SearchBar({
                   onReturnToInput={() => inputRef.current?.focus()}
                   onSelect={(item) => {
                     inputRef.current?.focus();
-                    setHistoryOpen(false);
-                    if (typeof item === "string") {
-                      onValueChange(item);
-                      onSearch(item);
-                    } else {
-                      onValueChange(item.query);
-                      onAdvancedSearch?.(item);
-                    }
+                    if (typeof item === "string") search(item);
+                    else searchAdvanced(item);
                   }}
                   onRemove={onHistoryRemove ? (item) => {
                     inputRef.current?.focus();
@@ -173,7 +174,7 @@ export function SearchBar({
         <AdvancedSearchPopup
           id={advancedId}
           anchorRef={advancedButtonRef}
-          onSearch={onAdvancedSearch}
+          onSearch={searchAdvanced}
           onOpenChange={setAdvancedOpen}
           disabled={unavailable}
         />

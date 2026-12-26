@@ -42,11 +42,9 @@ export function BookSearchPage() {
   }, []);
 
   function submit(item: SearchHistoryItem) {
-    const next = bookSearchParams(item);
-    setInput(next.query);
     setExpandedId(null);
     addHistory(item);
-    startSearch(next);
+    startSearch(bookSearchParams(item));
   }
 
   return (
@@ -56,7 +54,6 @@ export function BookSearchPage() {
         <div className={hasBooks ? "" : "md:pl-9"}>
           <SearchBar
             headingAs="h1"
-            placeholder="검색어를 입력하세요"
             value={input}
             onValueChange={setInput}
             onSearch={submit}
