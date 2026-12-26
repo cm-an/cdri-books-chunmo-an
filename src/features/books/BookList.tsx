@@ -5,14 +5,14 @@ interface BookListProps {
   books: BookItem[];
   likedIds: Set<string>;
   onLikeToggle: (book: BookItem) => void;
-  animateRemoval?: boolean;
+  deferRemoval?: boolean;
 }
 
 function openPurchasePage({ url }: BookItem) {
   if (url) window.open(url, "_blank", "noopener,noreferrer");
 }
 
-export function BookList({ books, likedIds, onLikeToggle, animateRemoval }: BookListProps) {
+export function BookList({ books, likedIds, onLikeToggle, deferRemoval }: BookListProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const handleExpandedChange = useCallback((open: boolean, bookId: string) => {
     setExpandedId(open ? bookId : null);
@@ -26,7 +26,7 @@ export function BookList({ books, likedIds, onLikeToggle, animateRemoval }: Book
       onExpandedChange={handleExpandedChange}
       liked={likedIds.has(book.id)}
       onLikeToggle={onLikeToggle}
-      animateRemoval={animateRemoval}
+      deferRemoval={deferRemoval}
       onPurchase={/^https?:\/\//i.test(book.url ?? "") ? openPurchasePage : undefined}
     />
   ));

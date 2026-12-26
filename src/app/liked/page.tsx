@@ -52,7 +52,7 @@ export default function LikedBooksPage() {
               books={likedBooks.slice(0, visibleCount)}
               likedIds={likedIds}
               onLikeToggle={removeLike}
-              animateRemoval
+              deferRemoval
             />
             {hasMore && <div ref={listEndRef} aria-hidden="true" className="h-px" />}
           </section>
