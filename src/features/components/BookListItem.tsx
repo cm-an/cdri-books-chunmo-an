@@ -22,9 +22,8 @@ export interface BookListItemProps {
   expanded: boolean;
   liked: boolean;
   onExpandedChange: (expanded: boolean, bookId: string) => void;
-  onLikeToggle?: (book: BookItem) => void;
+  onLikeToggle: (book: BookItem) => void;
   onPurchase?: (book: BookItem) => void;
-  disabled?: boolean;
 }
 
 const actionClass = "min-h-12 cursor-pointer rounded-lg px-2 text-caption leading-5 outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-50";
@@ -36,7 +35,6 @@ export const BookListItem = memo(function BookListItem({
   onExpandedChange,
   onLikeToggle,
   onPurchase,
-  disabled = false,
 }: BookListItemProps) {
   const id = useId();
   const headingId = `${id}-title`;
@@ -59,7 +57,6 @@ export const BookListItem = memo(function BookListItem({
       aria-label={`${book.title} 상세 ${expanded ? "접기" : "보기"}`}
       aria-expanded={expanded}
       aria-controls={expanded ? detailsId : undefined}
-      disabled={disabled}
       ref={toggleRef}
       onClick={toggleDetails}
       className={`${actionClass} flex w-full items-center justify-center gap-1 bg-secondary text-secondary md:w-[115px]`}
@@ -71,7 +68,7 @@ export const BookListItem = memo(function BookListItem({
   const purchase = (
     <button
       type="button"
-      disabled={disabled || !onPurchase}
+      disabled={!onPurchase}
       onClick={() => onPurchase?.(book)}
       aria-label={`${book.title} 구매하기`}
       className={`${actionClass} w-full bg-primary text-white`}
@@ -89,16 +86,9 @@ export const BookListItem = memo(function BookListItem({
     >
       <div className={`relative w-fit ${expanded ? "" : "row-span-2 md:row-span-1"}`}>
         <BookCover title={book.title} src={book.thumbnail} size={expanded ? "large" : "small"} />
-        {onLikeToggle && (
-          <div className={expanded ? "absolute -top-0.5 -right-0.5" : "absolute -top-3.5 -right-3.5 [&_svg]:size-4"}>
-            <LikeButton
-              liked={liked}
-              onToggle={() => onLikeToggle(book)}
-              bookTitle={book.title}
-              disabled={disabled}
-            />
-          </div>
-        )}
+        <div className={expanded ? "absolute -top-0.5 -right-0.5" : "absolute -top-3.5 -right-3.5 [&_svg]:size-4"}>
+          <LikeButton liked={liked} onToggle={() => onLikeToggle(book)} bookTitle={book.title} />
+        </div>
       </div>
       <div className={expanded ? "contents md:block" : "min-w-0"}>
         <div className={`min-w-0 self-center ${expanded ? "md:pt-6" : ""}`}>

@@ -7,10 +7,9 @@ export interface LikeButtonProps {
   liked: boolean;
   onToggle: () => void;
   bookTitle: string;
-  disabled?: boolean;
 }
 
-export function LikeButton({ liked, onToggle, bookTitle, disabled = false }: LikeButtonProps) {
+export function LikeButton({ liked, onToggle, bookTitle }: LikeButtonProps) {
   const iconRef = useRef<HTMLSpanElement>(null);
   const [animating, setAnimating] = useState(false);
 
@@ -36,10 +35,9 @@ export function LikeButton({ liked, onToggle, bookTitle, disabled = false }: Lik
       type="button"
       aria-pressed={liked}
       aria-label={`${bookTitle} 찜 ${liked ? "해제" : "추가"}`}
-      disabled={disabled}
       aria-disabled={animating || undefined}
       onClick={handleClick}
-      className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-50"
+      className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary"
     >
       <span ref={iconRef} className="block">
         {liked ? <IconLikeFill /> : <IconLikeLine />}

@@ -6,7 +6,7 @@ export { EmptyState, type EmptyStateProps } from "./EmptyState";
 export { LikeButton, type LikeButtonProps } from "./LikeButton";
 export { SearchBar, type SearchBarProps } from "./SearchBar";
 export { SearchResultCount, type SearchResultCountProps } from "./SearchResultCount";
-export { SiteHeader, type SiteHeaderProps } from "./SiteHeader";
+export { SiteHeader } from "./SiteHeader";
 export { SearchHistory, type SearchHistoryProps } from "./SearchHistory";
 export { useSearchHistory, SEARCH_HISTORY_LIMIT } from "./useSearchHistory";
 export { AdvancedSearchPopup, type AdvancedSearchPopupProps } from "./AdvancedSearchPopup";

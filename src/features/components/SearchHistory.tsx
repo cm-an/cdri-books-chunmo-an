@@ -8,7 +8,7 @@ export interface SearchHistoryProps {
   id: string;
   items: readonly SearchHistoryItem[];
   onSelect: (item: SearchHistoryItem) => void;
-  onRemove?: (item: SearchHistoryItem) => void;
+  onRemove: (item: SearchHistoryItem) => void;
   onReturnToInput: () => void;
 }
 
@@ -54,16 +54,14 @@ export function SearchHistory({ id, items, onSelect, onRemove, onReturnToInput }
                 <span className="truncate">{query}</span>
               </span>
             </button>
-            {onRemove ? (
-              <button
-                type="button"
-                onClick={() => onRemove(item)}
-                aria-label={`${label} 검색 기록 삭제`}
-                className="grid h-10 w-11 shrink-0 cursor-pointer place-items-center rounded outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-primary"
-              >
-                <IconClose />
-              </button>
-            ) : null}
+            <button
+              type="button"
+              onClick={() => onRemove(item)}
+              aria-label={`${label} 검색 기록 삭제`}
+              className="grid h-10 w-11 shrink-0 cursor-pointer place-items-center rounded outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <IconClose />
+            </button>
           </li>
         );
       })}

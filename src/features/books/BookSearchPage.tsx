@@ -42,11 +42,9 @@ export function BookSearchPage() {
       <main className={`mx-auto max-w-[1008px] px-5 pt-14 pb-16 md:px-6 ${hasBooks ? "md:pt-[76px]" : "md:pt-[104px]"}`}>
         <div className={hasBooks ? "" : "md:pl-9"}>
           <SearchBar
-            headingAs="h1"
             value={input}
             onValueChange={setInput}
             onSearch={submit}
-            onAdvancedSearch={submit}
             history={history}
             onHistoryRemove={removeHistory}
             loading={search.isLoading}
