@@ -6,9 +6,9 @@ export interface BookSearchParams {
   target?: "title" | "person" | "publisher";
 }
 
-export function bookSearchParams(item: SearchHistoryItem): BookSearchParams {
-  if (typeof item === "string") return { query: item };
-  return { query: item.query, target: item.field === "author" ? "person" : item.field };
+export function bookSearchParams({ field, query }: SearchHistoryItem): BookSearchParams {
+  if (field === "all") return { query };
+  return { query, target: field === "author" ? "person" : field };
 }
 
 export async function searchBooks(params: BookSearchParams, page: number, signal: AbortSignal) {

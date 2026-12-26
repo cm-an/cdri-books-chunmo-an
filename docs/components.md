@@ -9,7 +9,7 @@
 | SearchHistory | 기록 선택과 개별 삭제 | `items`, `onSelect`, `onRemove`, `onReturnToInput` |
 | AdvancedSearchPopup | 팝업 위치, 검색어 입력, 조건 초기화와 검색 실행 | `id`, `anchorRef`, `onSearch`, `onOpenChange`, `disabled` |
 | SearchConditionSelect | 팝업 안의 조건 목록, 키보드 이동과 포커스 복원 | `field`, `onChange`, `open`, `onOpenChange` |
-| EmptyState | 검색 결과 또는 찜 목록이 비었을 때 표시 | `message`, `illustration` |
+| EmptyState | 검색 결과 또는 찜 목록이 비었을 때 공통 책 아이콘과 안내 문구 표시 | `message` |
 | SearchResultCount | 전체 검색 결과 수 또는 찜한 책 수 | `label`, `total` |
 | BookListItem | 도서 한 권의 접힌 상태와 펼친 상태 | `book`, `expanded`, `liked`, `onExpandedChange`, `onLikeToggle`, `onPurchase` |
 | BookCover | 작은 표지와 큰 표지, 표지 누락·실패 시 대체 표시 | `src`, `title`, `size` |
@@ -22,9 +22,9 @@
 [Figma 전체 검색 가이드](https://www.figma.com/design/VHM0w7IBWLaaCJp0l9Mkff/certicos-Books?node-id=757-958)를 기준으로 한다.
 
 - 입력 안내 문구는 ‘검색어 입력’이다. Enter나 검색 아이콘을 누르면 앞뒤 공백을 제거한다. 빈 값이나 첫 페이지를 불러오는 중에는 검색을 실행하지 않는다.
-- 일반 검색은 문자열, 상세검색은 `{ field, query }`로 저장한다. 같은 조건과 검색어로 다시 검색하면 해당 기록을 맨 위로 올린다. 일반·상세검색을 합쳐 최근 8개를 유지한다.
+- 검색 기록은 `{ field, query }`로 저장한다. 일반 검색의 `field`는 `all`이며, 이전에 문자열로 저장한 기록도 일반 검색으로 읽는다. 같은 조건과 검색어로 다시 검색하면 해당 기록을 맨 위로 올린다. 일반·상세검색을 합쳐 최근 8개를 유지한다.
 - 일반 기록을 선택하면 검색창에 검색어를 표시한다. 상세 기록을 선택하면 일반 검색창을 비우고 저장된 조건으로 검색한다. X 버튼은 선택한 기록만 삭제한다.
-- 아래 방향키로 입력창에서 첫 기록으로 이동한다. 첫 기록에서 위 방향키를 누르면 입력창으로 돌아간다. Escape나 바깥 클릭으로 목록을 닫는다.
+- 아래 방향키로 입력창에서 첫 기록으로 이동한다. 마지막 기록에서 아래 방향키를 누르면 첫 기록으로, 첫 기록에서 위 방향키를 누르면 입력창으로 돌아간다. Escape나 바깥 클릭으로 목록을 닫는다.
 
 [BookSearchPage](../src/features/books/BookSearchPage.tsx)에서 검색을 실행하는 부분이다.
 

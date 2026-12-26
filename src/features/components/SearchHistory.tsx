@@ -13,35 +13,36 @@ export interface SearchHistoryProps {
 }
 
 export function SearchHistory({ id, items, onSelect, onRemove, onReturnToInput }: SearchHistoryProps) {
-  function handleKeyDown(event: KeyboardEvent<HTMLUListElement>) {
+  function handleKeyDown(event: KeyboardEvent<HTMLLIElement>) {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-    const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("[data-history-select]"));
-    const row = (event.target as HTMLElement).closest("li");
-    const index = buttons.findIndex((button) => row?.contains(button));
-    if (index < 0) return;
     event.preventDefault();
-    if (event.key === "ArrowUp" && index === 0) {
+
+    const row = event.currentTarget;
+    if (event.key === "ArrowUp" && !row.previousElementSibling) {
       onReturnToInput();
       return;
     }
-    buttons[(index + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length]?.focus();
+
+    const nextRow = event.key === "ArrowUp"
+      ? row.previousElementSibling
+      : row.nextElementSibling ?? row.parentElement?.firstElementChild;
+    nextRow?.querySelector<HTMLButtonElement>("[data-history-select]")?.focus();
   }
 
   return (
     <ul
       id={id}
       aria-label="검색 기록"
-      onKeyDown={handleKeyDown}
       // Safari에서는 버튼 클릭 전에 입력창의 blur가 목록을 닫을 수 있다.
       onMouseDown={(event) => event.preventDefault()}
       className="pb-4 pt-[7px]"
     >
       {items.map((item) => {
-        const query = typeof item === "string" ? item : item.query;
-        const fieldLabel = typeof item === "string" ? undefined : ADVANCED_SEARCH_OPTIONS.find(({ value }) => value === item.field)?.label;
+        const { field, query } = item;
+        const fieldLabel = ADVANCED_SEARCH_OPTIONS.find((option) => option.value === field)?.label;
         const label = fieldLabel ? `${fieldLabel} ${query}` : query;
         return (
-          <li key={historyItemKey(item)} className="flex min-h-10 items-center pr-4">
+          <li key={historyItemKey(item)} onKeyDown={handleKeyDown} className="flex min-h-10 items-center pr-4">
             <button
               type="button"
               data-history-select

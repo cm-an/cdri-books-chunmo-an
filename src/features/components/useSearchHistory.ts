@@ -8,13 +8,16 @@ const SEARCH_HISTORY_LIMIT = 8;
 const searches = createStoredList("cdri-books:search-history:v1", normalizeHistory);
 
 function normalizeItem(value: unknown): SearchHistoryItem | null {
-  // 기존 문자열 기록은 일반 검색으로 유지한다.
-  if (typeof value === "string") return value.trim() || null;
-  if (!value || typeof value !== "object" || !("field" in value) || !("query" in value)) return null;
+  // 이전 버전은 일반 검색어만 문자열로 저장했다.
+  const item = typeof value === "string" ? { field: "all", query: value } : value;
+  if (!item || typeof item !== "object" || !("field" in item) || !("query" in item)) return null;
 
-  const option = ADVANCED_SEARCH_OPTIONS.find(({ value: field }) => field === value.field);
-  const query = typeof value.query === "string" ? value.query.trim() : "";
-  return option && query ? { field: option.value, query } : null;
+  const query = typeof item.query === "string" ? item.query.trim() : "";
+  if (!query) return null;
+  if (item.field === "all") return { field: "all", query };
+
+  const option = ADVANCED_SEARCH_OPTIONS.find((option) => option.value === item.field);
+  return option ? { field: option.value, query } : null;
 }
 
 function normalizeHistory(value: unknown[]): SearchHistoryItem[] {

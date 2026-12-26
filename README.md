@@ -30,7 +30,7 @@ KAKAO_REST_API_KEY=발급받은_REST_API_키
 
 ## 검색이 동작하는 방식
 
-1. [SearchBar](src/features/components/SearchBar.tsx)는 일반 검색, 상세검색, 기록 재검색을 같은 이벤트로 전달합니다. 일반 검색은 문자열, 상세검색은 `{ field, query }`입니다.
+1. [SearchBar](src/features/components/SearchBar.tsx)는 일반 검색, 상세검색, 기록 재검색을 모두 `{ field, query }`로 전달합니다. 일반 검색의 `field`는 `all`입니다.
 2. [BookSearchPage](src/features/books/BookSearchPage.tsx)는 이 값을 검색 기록에 추가하고 [bookSearchParams](src/features/books/searchBooks.ts)로 요청 조건을 만듭니다. 저자명은 화면에서 `author`로 관리하고 요청할 때 `person`으로 변환합니다.
 3. [useBookSearch](src/features/books/useBookSearch.ts)는 TanStack Query의 `useInfiniteQuery`로 결과를 페이지별로 관리합니다. 브라우저는 `/api/books`에 요청하고 서버가 검색 조건을 검증한 뒤 [카카오 책 검색 API](https://developers.kakao.com/docs/ko/daum-search/dev-guide#search-book)를 호출합니다.
 4. [parseBook](src/features/books/book.ts)은 검색 응답과 저장된 찜 데이터를 같은 도서 형식으로 변환합니다. 저자나 표지가 없어도 행을 표시하고, 식별할 수 없는 항목은 건너뜁니다.

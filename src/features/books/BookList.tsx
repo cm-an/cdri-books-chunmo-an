@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { BookListItem } from "@/features/components";
 import type { BookItem } from "./book";
 
@@ -12,10 +13,46 @@ function openPurchasePage({ url }: BookItem) {
   window.open(url, "_blank", "noopener,noreferrer");
 }
 
+function animateRows(rows: HTMLElement[], update: () => void) {
+  // 연속 클릭 시 진행 중인 높이에서 이어서 움직인다.
+  const startHeights = rows.map((row) => row.getBoundingClientRect().height);
+  for (const row of rows) {
+    for (const animation of row.getAnimations()) animation.cancel();
+  }
+
+  // 새 레이아웃을 바로 반영해야 책 소개 길이에 맞는 높이를 잴 수 있다.
+  flushSync(update);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return [];
+
+  return rows.map((row, index) => {
+    const endHeight = row.getBoundingClientRect().height;
+    return row.animate(
+      [
+        { height: `${startHeights[index]}px`, overflow: "clip", opacity: 0.75 },
+        { height: `${endHeight}px`, overflow: "clip", opacity: 1 },
+      ],
+      { duration: 260, easing: "cubic-bezier(0.2, 0, 0, 1)" },
+    );
+  });
+}
+
 export function BookList({ books, likedIds, onLikeToggle }: BookListProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const handleExpandedChange = useCallback((open: boolean, bookId: string) => {
-    setExpandedId(open ? bookId : null);
+  const expandedRow = useRef<HTMLElement | null>(null);
+
+  const handleExpandedChange = useCallback((bookId: string | null, row: HTMLElement) => {
+    const previous = expandedRow.current;
+    const rows = [row];
+    if (previous?.isConnected && previous !== row) rows.push(previous);
+    expandedRow.current = bookId ? row : null;
+    const [animation] = animateRows(rows, () => setExpandedId(bookId));
+
+    // 이전 행이 접히면서 선택한 책이 화면 위로 밀릴 수 있다.
+    function keepRowVisible() {
+      if (row.getBoundingClientRect().top < 0) row.scrollIntoView({ block: "start" });
+    }
+    if (animation) animation.onfinish = keepRowVisible;
+    else keepRowVisible();
   }, []);
 
   return books.map((book) => (

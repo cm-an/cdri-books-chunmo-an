@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { BookList } from "@/features/books/BookList";
 import { useLikedBooks } from "@/features/books/useLikedBooks";
@@ -39,12 +38,7 @@ export default function LikedBooksPage() {
         {likesSaveFailed && <StorageNotice name="찜 목록" />}
         {ready && likedBooks.length === 0 && (
           <div className="mt-20 md:mt-[117px] md:pl-[60px]">
-            <EmptyState
-              message="찜한 책이 없습니다."
-              illustration={
-                <Image src="/images/icon_book.png" alt="" width={80} height={80} unoptimized className="md:relative md:-left-px" />
-              }
-            />
+            <EmptyState message="찜한 책이 없습니다." />
           </div>
         )}
         {likedBooks.length > 0 && (

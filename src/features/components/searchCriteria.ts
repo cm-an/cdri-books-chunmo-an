@@ -6,13 +6,11 @@ export const ADVANCED_SEARCH_OPTIONS = [
 
 export type AdvancedSearchField = (typeof ADVANCED_SEARCH_OPTIONS)[number]["value"];
 
-export interface AdvancedSearchCriteria {
-  field: AdvancedSearchField;
+export interface SearchHistoryItem {
+  field: "all" | AdvancedSearchField;
   query: string;
 }
 
-export type SearchHistoryItem = string | AdvancedSearchCriteria;
-
 export function historyItemKey(item: SearchHistoryItem) {
-  return typeof item === "string" ? `all:${item}` : `${item.field}:${item.query}`;
+  return `${item.field}:${item.query}`;
 }

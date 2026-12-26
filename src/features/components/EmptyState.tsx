@@ -1,14 +1,20 @@
-import type { ReactNode } from "react";
+import Image from "next/image";
 
 export interface EmptyStateProps {
   message?: string;
-  illustration?: ReactNode;
 }
 
-export function EmptyState({ message = "검색된 결과가 없습니다.", illustration }: EmptyStateProps) {
+export function EmptyState({ message = "검색된 결과가 없습니다." }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center gap-6 text-center">
-      {illustration ? <div aria-hidden="true">{illustration}</div> : null}
+      <Image
+        src="/images/icon_book.png"
+        alt=""
+        width={80}
+        height={80}
+        unoptimized
+        className="md:relative md:-left-px"
+      />
       <p className="text-caption text-secondary">{message}</p>
     </div>
   );

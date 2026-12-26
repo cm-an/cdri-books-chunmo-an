@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import type { ChangeEvent, FocusEvent, FormEvent, KeyboardEvent } from "react";
 import { IconSearch } from "@/icons/common";
 import { SearchHistory } from "./SearchHistory";
 import { AdvancedSearchPopup } from "./AdvancedSearchPopup";
@@ -45,14 +46,60 @@ export function SearchBar({
   function search(item: SearchHistoryItem) {
     if (loading) return;
     setHistoryOpen(false);
-    onValueChange(typeof item === "string" ? item : "");
+    onValueChange(item.field === "all" ? item.query : "");
     onSearch(item);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const query = value.trim();
-    if (query) search(query);
+    if (query) search({ field: "all", query });
+  }
+
+  function openHistory() {
+    setHistoryOpen(true);
+  }
+
+  function focusInput() {
+    inputRef.current?.focus();
+  }
+
+  function handleInputChange(event: ChangeEvent<HTMLInputElement>) {
+    onValueChange(event.target.value);
+    openHistory();
+  }
+
+  function handleFieldBlur(event: FocusEvent<HTMLDivElement>) {
+    if (!event.currentTarget.contains(event.relatedTarget)) setHistoryOpen(false);
+  }
+
+  function handleFieldKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Escape" && showHistory) {
+      event.preventDefault();
+      focusInput();
+      setHistoryOpen(false);
+      return;
+    }
+
+    if (event.key !== "ArrowDown" || event.target !== inputRef.current || !history.length) return;
+    event.preventDefault();
+    openHistory();
+
+    // 목록이 닫혀 있었다면 렌더링된 뒤 첫 항목으로 이동한다.
+    requestAnimationFrame(() => {
+      if (document.activeElement !== inputRef.current) return;
+      fieldRef.current?.querySelector<HTMLButtonElement>("[data-history-select]")?.focus();
+    });
+  }
+
+  function handleHistorySelect(item: SearchHistoryItem) {
+    focusInput();
+    search(item);
+  }
+
+  function handleHistoryRemove(item: SearchHistoryItem) {
+    focusInput();
+    onHistoryRemove(item);
   }
 
   return (
@@ -65,16 +112,8 @@ export function SearchBar({
           <div
             ref={fieldRef}
             className="relative h-[50px] min-w-0 flex-1"
-            onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget)) setHistoryOpen(false);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Escape" && showHistory) {
-                event.preventDefault();
-                inputRef.current?.focus();
-                setHistoryOpen(false);
-              }
-            }}
+            onBlur={handleFieldBlur}
+            onKeyDown={handleFieldKeyDown}
           >
             <div className={`absolute top-0 right-0 left-0 rounded-[24px] bg-secondary focus-within:ring-2 focus-within:ring-primary ${showHistory ? "z-20" : "z-0"}`}>
               <div className="flex h-[50px] min-w-0 items-center gap-1 pl-[3px] pr-2">
@@ -92,42 +131,25 @@ export function SearchBar({
                   ref={inputRef}
                   type="search"
                   value={value}
-                  onChange={(event) => {
-                    onValueChange(event.target.value);
-                    setHistoryOpen(true);
-                  }}
+                  onChange={handleInputChange}
                   disabled={loading}
                   placeholder="검색어 입력"
                   autoComplete="off"
                   aria-controls={showHistory ? historyId : undefined}
-                  onFocus={() => setHistoryOpen(true)}
-                  onClick={() => setHistoryOpen(true)}
-                  onKeyDown={(event) => {
-                    if (event.key !== "ArrowDown" || !history.length) return;
-                    event.preventDefault();
-                    setHistoryOpen(true);
-                    requestAnimationFrame(() => {
-                      fieldRef.current?.querySelector<HTMLButtonElement>("[data-history-select]")?.focus();
-                    });
-                  }}
+                  onFocus={openHistory}
+                  onClick={openHistory}
                   className="min-h-[50px] min-w-0 flex-1 bg-transparent pr-3 text-body2 text-default outline-none placeholder:text-subtitle disabled:cursor-default md:text-caption"
                 />
               </div>
-              {showHistory ? (
+              {showHistory && (
                 <SearchHistory
                   id={historyId}
                   items={history}
-                  onReturnToInput={() => inputRef.current?.focus()}
-                  onSelect={(item) => {
-                    inputRef.current?.focus();
-                    search(item);
-                  }}
-                  onRemove={(item) => {
-                    inputRef.current?.focus();
-                    onHistoryRemove(item);
-                  }}
+                  onReturnToInput={focusInput}
+                  onSelect={handleHistorySelect}
+                  onRemove={handleHistoryRemove}
                 />
-              ) : null}
+              )}
             </div>
           </div>
           <button

@@ -3,12 +3,17 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type RefObject } from "react";
 import { IconCloseSmall } from "@/icons/common";
 import { SearchConditionSelect } from "./SearchConditionSelect";
-import type { AdvancedSearchField, AdvancedSearchCriteria } from "./searchCriteria";
+import type { AdvancedSearchField, SearchHistoryItem } from "./searchCriteria";
+
+const POPUP_WIDTH = 360;
+const POPUP_HEIGHT = 160;
+const VIEWPORT_MARGIN = 16;
+const BUTTON_GAP = 16;
 
 export interface AdvancedSearchPopupProps {
   id: string;
   anchorRef: RefObject<HTMLButtonElement | null>;
-  onSearch: (criteria: AdvancedSearchCriteria) => void;
+  onSearch: (criteria: SearchHistoryItem) => void;
   onOpenChange: (open: boolean) => void;
   disabled: boolean;
 }
@@ -25,11 +30,19 @@ export function AdvancedSearchPopup({ id, anchorRef, onSearch, onOpenChange, dis
     const popup = popupRef.current;
     const anchor = anchorRef.current;
     if (!popup || !anchor) return;
-    const rect = anchor.getBoundingClientRect();
-    const width = Math.min(360, window.innerWidth - 32);
-    const left = Math.max(16, Math.min(rect.left + rect.width / 2 - width / 2, window.innerWidth - width - 16));
-    const below = rect.bottom + 16;
-    const top = below + 160 <= window.innerHeight - 16 ? below : Math.max(16, rect.top - 176);
+
+    const button = anchor.getBoundingClientRect();
+    const width = Math.min(POPUP_WIDTH, window.innerWidth - VIEWPORT_MARGIN * 2);
+    const centeredLeft = button.left + (button.width - width) / 2;
+    const maxLeft = window.innerWidth - width - VIEWPORT_MARGIN;
+    const left = Math.max(VIEWPORT_MARGIN, Math.min(centeredLeft, maxLeft));
+
+    const below = button.bottom + BUTTON_GAP;
+    const above = button.top - BUTTON_GAP - POPUP_HEIGHT;
+    const fitsBelow = below + POPUP_HEIGHT <= window.innerHeight - VIEWPORT_MARGIN;
+    const top = fitsBelow ? below : Math.max(VIEWPORT_MARGIN, above);
+
+    popup.style.width = `${width}px`;
     popup.style.left = `${left}px`;
     popup.style.top = `${top}px`;
   }, [anchorRef]);
@@ -86,7 +99,8 @@ export function AdvancedSearchPopup({ id, anchorRef, onSearch, onOpenChange, dis
         } else setOptionsOpen(false);
         onOpenChange(open);
       }}
-      className="fixed inset-auto m-0 h-40 w-[360px] max-w-[calc(100vw-32px)] overflow-visible rounded-lg border-0 bg-default p-0 text-default shadow-[0_4px_14px_6px_rgba(151,151,151,0.15)]"
+      style={{ height: POPUP_HEIGHT }}
+      className="fixed inset-auto m-0 overflow-visible rounded-lg border-0 bg-default p-0 text-default shadow-[0_4px_14px_6px_rgba(151,151,151,0.15)]"
     >
       <button
         type="button"

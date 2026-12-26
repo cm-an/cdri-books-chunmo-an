@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useMemo, useState } from "react";
 import {
   EmptyState,
@@ -61,11 +60,7 @@ export function BookSearchPage() {
           </div>
           {showResults && !hasBooks && (
             <div className="mt-20 md:mt-[120px] md:pl-[60px]">
-              <EmptyState
-                illustration={
-                  <Image src="/images/icon_book.png" alt="" width={80} height={80} unoptimized className="md:relative md:-left-px" />
-                }
-              />
+              <EmptyState />
             </div>
           )}
           {likesSaveFailed && <StorageNotice name="찜 목록" />}
