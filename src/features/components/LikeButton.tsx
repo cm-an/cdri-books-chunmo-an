@@ -7,34 +7,28 @@ export interface LikeButtonProps {
   liked: boolean;
   onToggle: () => void;
   bookTitle: string;
-  deferRemoval?: boolean;
   disabled?: boolean;
 }
 
-export function LikeButton({ liked, onToggle, bookTitle, deferRemoval, disabled = false }: LikeButtonProps) {
+export function LikeButton({ liked, onToggle, bookTitle, disabled = false }: LikeButtonProps) {
   const iconRef = useRef<HTMLSpanElement>(null);
   const [animating, setAnimating] = useState(false);
 
   async function handleClick() {
     if (animating) return;
+    onToggle();
+    if (liked) return;
+
     const icon = iconRef.current;
-    if (!icon?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      onToggle();
-      return;
-    }
+    if (!icon?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    // 찜 목록에서 행이 사라질 때만 반동이 끝난 뒤 해제한다.
-    const waitForSpring = liked && deferRemoval;
     setAnimating(true);
-    if (!waitForSpring) onToggle();
-
     const spring = icon.animate(
       [1, 1.28, 0.9, 1.05, 1].map((scale) => ({ transform: `scale(${scale})` })),
       { duration: 320, easing: "ease-out" },
     );
     await spring.finished.catch(() => {});
     setAnimating(false);
-    if (waitForSpring) onToggle();
   }
 
   return (

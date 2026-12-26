@@ -24,7 +24,6 @@ export interface BookListItemProps {
   onExpandedChange: (expanded: boolean, bookId: string) => void;
   onLikeToggle?: (book: BookItem) => void;
   onPurchase?: (book: BookItem) => void;
-  deferRemoval?: boolean;
   disabled?: boolean;
 }
 
@@ -37,7 +36,6 @@ export const BookListItem = memo(function BookListItem({
   onExpandedChange,
   onLikeToggle,
   onPurchase,
-  deferRemoval,
   disabled = false,
 }: BookListItemProps) {
   const id = useId();
@@ -97,7 +95,6 @@ export const BookListItem = memo(function BookListItem({
               liked={liked}
               onToggle={() => onLikeToggle(book)}
               bookTitle={book.title}
-              deferRemoval={deferRemoval}
               disabled={disabled}
             />
           </div>
