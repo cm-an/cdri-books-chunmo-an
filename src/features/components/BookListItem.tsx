@@ -1,21 +1,11 @@
 "use client";
 
 import { memo, useId, useRef } from "react";
+import type { BookItem } from "@/features/books/book";
 import { IconChevronDown } from "@/icons/common";
 import { BookCover } from "./BookCover";
 import { BookPrice } from "./BookPrice";
 import { LikeButton } from "./LikeButton";
-
-export interface BookItem {
-  id: string;
-  title: string;
-  authors: readonly string[];
-  thumbnail?: string;
-  url?: string;
-  contents?: string;
-  price?: number | null;
-  salePrice?: number | null;
-}
 
 export interface BookListItemProps {
   book: BookItem;
@@ -111,7 +101,7 @@ export const BookListItem = memo(function BookListItem({
           <section id={detailsId} aria-label={`${book.title} 책 소개`} className="col-span-full md:mt-5">
             <h4 className="text-body2-bold leading-5 text-default">책 소개</h4>
             <p className="mt-3 max-w-[360px] text-body2 leading-6 whitespace-pre-line wrap-anywhere text-default md:text-small md:leading-4">
-              {book.contents?.trim() || "책 소개가 없습니다."}
+              {book.contents || "책 소개가 없습니다."}
             </p>
           </section>
         )}

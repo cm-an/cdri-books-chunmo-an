@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
-import type { BookItem } from "@/features/components";
+import { parseBook, type BookItem } from "./book";
 
 const STORAGE_KEY = "cdri-books:liked-books:v1";
 const CHANGE_EVENT = "cdri-books:liked-books-updated";
@@ -18,9 +18,7 @@ function parseLikedBooks(value: string): BookItem[] {
   try {
     const books = JSON.parse(value);
     if (!Array.isArray(books)) return [];
-    return books.filter((book) =>
-      typeof book?.id === "string" && typeof book.title === "string" && Array.isArray(book.authors)
-    );
+    return books.map(parseBook).filter((book) => book !== null);
   } catch {
     return [];
   }

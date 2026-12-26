@@ -1,5 +1,5 @@
 export { BookCover, type BookCoverProps } from "./BookCover";
-export { BookListItem, type BookItem, type BookListItemProps } from "./BookListItem";
+export { BookListItem, type BookListItemProps } from "./BookListItem";
 export { BookNavigation, type BookNavigationProps, type BookTab } from "./BookNavigation";
 export { BookPrice, type BookPriceProps } from "./BookPrice";
 export { EmptyState, type EmptyStateProps } from "./EmptyState";

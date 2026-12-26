@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { BookListItem, type BookItem } from "@/features/components";
+import { BookListItem } from "@/features/components";
+import type { BookItem } from "./book";
 
 interface BookListProps {
   books: BookItem[];
@@ -8,7 +9,7 @@ interface BookListProps {
 }
 
 function openPurchasePage({ url }: BookItem) {
-  if (url) window.open(url, "_blank", "noopener,noreferrer");
+  window.open(url, "_blank", "noopener,noreferrer");
 }
 
 export function BookList({ books, likedIds, onLikeToggle }: BookListProps) {
@@ -25,7 +26,7 @@ export function BookList({ books, likedIds, onLikeToggle }: BookListProps) {
       onExpandedChange={handleExpandedChange}
       liked={likedIds.has(book.id)}
       onLikeToggle={onLikeToggle}
-      onPurchase={/^https?:\/\//i.test(book.url ?? "") ? openPurchasePage : undefined}
+      onPurchase={/^https?:\/\//i.test(book.url) ? openPurchasePage : undefined}
     />
   ));
 }
