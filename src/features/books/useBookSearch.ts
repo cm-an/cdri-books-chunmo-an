@@ -6,7 +6,7 @@ const lastSearchKey = ["lastBookSearch"] as const;
 
 export function useBookSearch() {
   const queryClient = useQueryClient();
-  // 찜 목록에서 돌아오면 메모리에 남아 있는 마지막 검색 결과를 보여준다.
+  // 찜 목록에서 돌아올 때 마지막 검색 조건을 복원한다.
   const { data: params } = useQuery<BookSearchParams>({ queryKey: lastSearchKey, queryFn: skipToken });
   const listEndRef = useRef<HTMLDivElement>(null);
   const search = useInfiniteQuery({

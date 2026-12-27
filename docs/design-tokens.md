@@ -2,7 +2,7 @@
 
 출처: [Figma Style 가이드](https://www.figma.com/design/VHM0w7IBWLaaCJp0l9Mkff/certicos-Books?node-id=753-96)의 Properties 패널. 모든 값은 원본 속성에서 확인했다.
 
-`src/styles/globals.css`를 루트 레이아웃에서 한 번 불러온다. 기존 Tailwind v4/PostCSS 설정을 사용하며 패키지 변경은 없다.
+루트 레이아웃에서 `src/styles/globals.css`를 한 번 불러온다.
 
 ## 타이포그래피
 
@@ -55,7 +55,7 @@ export function TokenExample() {
   return (
     <section className="border border-default bg-default p-6">
       <h2 className="text-title1 text-default">도서 검색</h2>
-      <p className="mt-4 text-body1 text-secondary">예제 텍스트입니다.</p>
+      <p className="mt-4 text-body1 text-secondary">제목, 저자명, 출판사로 책을 검색할 수 있습니다.</p>
       <span className="text-body2-bold text-subtitle">책 정보</span>
       <div className="mt-4 flex gap-4 bg-secondary p-4">
         <IconLikeLine aria-label="찜하지 않은 책" />

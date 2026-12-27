@@ -7,13 +7,7 @@ function errorResponse(
   upstreamStatus?: number,
 ) {
   return Response.json(
-    {
-      error: {
-        code,
-        message,
-        ...(upstreamStatus === undefined ? {} : { upstreamStatus }),
-      },
-    },
+    { error: { code, message, upstreamStatus } },
     { status, headers: responseHeaders },
   );
 }

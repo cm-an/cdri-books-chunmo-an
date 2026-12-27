@@ -14,7 +14,7 @@ function openPurchasePage({ url }: BookItem) {
 }
 
 function animateRows(rows: HTMLElement[], update: () => void) {
-  // 연속 클릭 시 진행 중인 높이에서 이어서 움직인다.
+  // 연속 클릭해도 높이가 튀지 않도록 애니메이션을 취소하기 전에 현재 높이를 잰다.
   const startHeights = rows.map((row) => row.getBoundingClientRect().height);
   for (const row of rows) {
     for (const animation of row.getAnimations()) animation.cancel();
@@ -45,13 +45,13 @@ export function BookList({ books, likedIds, onLikeToggle }: BookListProps) {
     const rows = [row];
     if (previous?.isConnected && previous !== row) rows.push(previous);
     expandedRow.current = bookId ? row : null;
-    const [animation] = animateRows(rows, () => setExpandedId(bookId));
+    const [selectedRowAnimation] = animateRows(rows, () => setExpandedId(bookId));
 
     // 이전 행이 접히면서 선택한 책이 화면 위로 밀릴 수 있다.
     function keepRowVisible() {
       if (row.getBoundingClientRect().top < 0) row.scrollIntoView({ block: "start" });
     }
-    if (animation) animation.onfinish = keepRowVisible;
+    if (selectedRowAnimation) selectedRowAnimation.onfinish = keepRowVisible;
     else keepRowVisible();
   }, []);
 

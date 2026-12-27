@@ -13,7 +13,7 @@ export function LikeButton({ liked, onToggle, bookTitle }: LikeButtonProps) {
   const iconRef = useRef<HTMLSpanElement>(null);
   const [animating, setAnimating] = useState(false);
 
-  async function handleClick() {
+  function handleClick() {
     if (animating) return;
     onToggle();
     if (liked) return;
@@ -26,8 +26,9 @@ export function LikeButton({ liked, onToggle, bookTitle }: LikeButtonProps) {
       [1, 1.28, 0.9, 1.05, 1].map((scale) => ({ transform: `scale(${scale})` })),
       { duration: 320, easing: "ease-out" },
     );
-    await spring.finished.catch(() => {});
-    setAnimating(false);
+    const unlockButton = () => setAnimating(false);
+    spring.onfinish = unlockButton;
+    spring.oncancel = unlockButton;
   }
 
   return (
