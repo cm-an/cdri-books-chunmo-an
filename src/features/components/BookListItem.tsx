@@ -46,7 +46,7 @@ export const BookListItem = memo(function BookListItem({
       </div>
     </div>
   );
-  const authors = book.authors.join(", ") || "저자 정보 없음";
+  const authors = book.authors.length ? book.authors : ["저자 정보 없음"];
   const price = <BookPrice price={book.price} salePrice={book.salePrice} detailed={expanded} />;
   const toggle = (
     <button
@@ -80,11 +80,17 @@ export const BookListItem = memo(function BookListItem({
         <div className="grid grid-cols-[126px_minmax(0,1fr)] gap-x-4 gap-y-6 py-6 md:grid-cols-[210px_minmax(0,1fr)_240px] md:gap-6 md:pr-4 md:pb-9.75 md:pl-4 lg:gap-8 lg:pl-13.5">
           {cover}
           <div className="contents md:block">
-            <div className="flex min-w-0 flex-col gap-2 self-center md:items-start md:gap-4 md:pt-6 lg:flex-row lg:items-center">
+            <div className="flex min-w-0 flex-col gap-2 self-center md:items-start md:gap-4 md:pt-6 lg:flex-row lg:flex-wrap lg:items-center lg:gap-y-2">
               <h3 id={headingId} title={book.title} className="text-title3 leading-6.5 wrap-anywhere text-default">
                 {book.title}
               </h3>
-              <p className="text-body2 leading-5.5 wrap-anywhere text-secondary">{authors}</p>
+              <p className="flex max-w-full flex-wrap gap-x-1 text-body2 leading-5.5 text-secondary">
+                {authors.map((author, index) => (
+                  <span key={index} className="max-w-full wrap-anywhere break-keep">
+                    {author}{index < authors.length - 1 && ", "}
+                  </span>
+                ))}
+              </p>
             </div>
             <section id={detailsId} aria-label={`${book.title} 책 소개`} className="col-span-full md:mt-5">
               <h4 className="text-body2-bold leading-5 text-default">책 소개</h4>
@@ -107,7 +113,7 @@ export const BookListItem = memo(function BookListItem({
               {book.title}
             </h3>
             <p className="text-body2 leading-5 wrap-anywhere text-secondary md:max-w-1/2 md:shrink-0 md:truncate">
-              {authors}
+              {authors.join(", ")}
             </p>
           </div>
           <div className="col-start-2 md:col-auto md:pr-2">{price}</div>
