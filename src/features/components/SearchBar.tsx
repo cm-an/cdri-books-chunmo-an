@@ -103,7 +103,7 @@ export function SearchBar({
   }
 
   return (
-    <section className="w-full max-w-[568px]" aria-labelledby={`${id}-heading`}>
+    <section className="w-full max-w-142" aria-labelledby={`${id}-heading`}>
       <h1 id={`${id}-heading`} className="mb-4 text-title2 leading-9 text-[#1A1E27]">
         도서 검색
       </h1>
@@ -111,17 +111,17 @@ export function SearchBar({
         <div className="flex items-center gap-2.5 md:gap-4">
           <div
             ref={fieldRef}
-            className="relative h-[50px] min-w-0 flex-1"
+            className="relative h-12.5 min-w-0 flex-1"
             onBlur={handleFieldBlur}
             onKeyDown={handleFieldKeyDown}
           >
-            <div className={`absolute top-0 right-0 left-0 rounded-[24px] bg-secondary focus-within:ring-2 focus-within:ring-primary ${showHistory ? "z-20" : "z-0"}`}>
-              <div className="flex h-[50px] min-w-0 items-center gap-1 pl-[3px] pr-2">
+            <div className={`absolute top-0 right-0 left-0 rounded-3xl bg-secondary focus-within:ring-2 focus-within:ring-primary ${showHistory ? "z-20" : "z-0"}`}>
+              <div className="flex h-12.5 min-w-0 items-center gap-1 pl-0.75 pr-2">
                 <button
                   type="submit"
                   aria-label={loading ? "도서 검색 중" : "도서 검색"}
                   disabled={loading || !value.trim()}
-                  className="grid size-11 shrink-0 cursor-pointer place-items-center rounded text-default outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default"
+                  className="grid size-11 shrink-0 cursor-pointer place-items-center rounded text-default -outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default"
                 >
                   <span aria-hidden="true"><IconSearch /></span>
                 </button>
@@ -138,7 +138,7 @@ export function SearchBar({
                   aria-controls={showHistory ? historyId : undefined}
                   onFocus={openHistory}
                   onClick={openHistory}
-                  className="min-h-[50px] min-w-0 flex-1 bg-transparent pr-3 text-body2 text-default outline-none placeholder:text-subtitle disabled:cursor-default md:text-caption"
+                  className="min-h-12.5 min-w-0 flex-1 bg-transparent pr-3 text-body2 text-default outline-none placeholder:text-subtitle disabled:cursor-default md:text-caption"
                 />
               </div>
               {showHistory && (
@@ -161,7 +161,7 @@ export function SearchBar({
             aria-expanded={advancedOpen}
             aria-controls={advancedId}
             disabled={loading}
-            className="min-h-11 w-[72px] shrink-0 cursor-pointer rounded-lg border border-[var(--text-color-subtitle)] px-1 text-body2 whitespace-nowrap text-secondary outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-50 md:relative md:top-[2px] md:min-h-[35.27px]"
+            className="min-h-11 w-18 shrink-0 cursor-pointer rounded-lg border border-(--text-color-subtitle) px-1 text-body2 whitespace-nowrap text-secondary outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-50 md:relative md:top-0.5 md:min-h-[35.27px]"
           >
             상세검색
           </button>

@@ -35,7 +35,7 @@ export function SearchHistory({ id, items, onSelect, onRemove, onReturnToInput }
       aria-label="검색 기록"
       // Safari에서는 버튼 클릭 전에 입력창의 blur가 목록을 닫을 수 있다.
       onMouseDown={(event) => event.preventDefault()}
-      className="pb-4 pt-[7px]"
+      className="pb-4 pt-1.75"
     >
       {items.map((item) => {
         const { field, query } = item;
@@ -48,7 +48,7 @@ export function SearchHistory({ id, items, onSelect, onRemove, onReturnToInput }
               data-history-select
               onClick={() => onSelect(item)}
               aria-label={`${label} 다시 검색`}
-              className="min-h-10 min-w-0 flex-1 cursor-pointer py-2 pr-2 pl-[51px] text-left text-caption text-subtitle outline-offset-[-2px] hover:text-default focus-visible:outline-2 focus-visible:outline-primary"
+              className="min-h-10 min-w-0 flex-1 cursor-pointer py-2 pr-2 pl-12.75 text-left text-caption text-subtitle -outline-offset-2 hover:text-default focus-visible:outline-2 focus-visible:outline-primary"
             >
               <span className="flex items-center gap-2 leading-6 md:leading-4">
                 {fieldLabel && <span className="shrink-0 text-body2 text-secondary">{fieldLabel}</span>}
@@ -59,7 +59,7 @@ export function SearchHistory({ id, items, onSelect, onRemove, onReturnToInput }
               type="button"
               onClick={() => onRemove(item)}
               aria-label={`${label} 검색 기록 삭제`}
-              className="grid h-10 w-11 shrink-0 cursor-pointer place-items-center rounded outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-primary"
+              className="grid h-10 w-11 shrink-0 cursor-pointer place-items-center rounded -outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary"
             >
               <IconClose />
             </button>

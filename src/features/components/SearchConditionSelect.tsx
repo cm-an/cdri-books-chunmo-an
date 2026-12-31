@@ -68,7 +68,7 @@ export function SearchConditionSelect({ field, onChange, open, onOpenChange }: S
         aria-controls={open ? listId : undefined}
         onClick={() => onOpenChange(!open)}
         onKeyDown={(event) => handleKeyDown(event)}
-        className="flex h-9 w-full cursor-pointer items-center justify-between border-b border-default pr-1 pl-2 text-body2-bold leading-5 outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-primary"
+        className="flex h-9 w-full cursor-pointer items-center justify-between border-b border-default pr-1 pl-2 text-body2-bold leading-5 -outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary"
       >
         {selected?.label}<IconChevronDown />
       </button>
@@ -92,7 +92,7 @@ export function SearchConditionSelect({ field, onChange, open, onOpenChange }: S
                   onChange(option.value);
                   close();
                 }}
-                className="h-[30px] w-full cursor-pointer px-2 text-left text-body2 leading-[22px] text-subtitle outline-offset-[-2px] hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-2 focus-visible:outline-primary"
+                className="h-7.5 w-full cursor-pointer px-2 text-left text-body2 leading-5.5 text-subtitle -outline-offset-2 hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-2 focus-visible:outline-primary"
               >
                 {option.label}
               </button>

@@ -106,7 +106,7 @@ export function AdvancedSearchPopup({ id, anchorRef, onSearch, onOpenChange, dis
         type="button"
         onClick={closePopup}
         aria-label="상세검색 닫기"
-        className="absolute top-0 right-0 grid size-9 cursor-pointer place-items-center rounded-lg outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-primary"
+        className="absolute top-0 right-0 grid size-9 cursor-pointer place-items-center rounded-lg -outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary"
       >
         <IconCloseSmall />
       </button>
@@ -126,10 +126,10 @@ export function AdvancedSearchPopup({ id, anchorRef, onSearch, onOpenChange, dis
             onChange={(event) => setQuery(event.target.value)}
             placeholder="검색어 입력"
             autoComplete="off"
-            className={`h-9 min-w-0 border-b bg-transparent px-2 text-body2 leading-[22px] text-default outline-none placeholder:text-subtitle focus:border-primary ${optionsOpen ? "border-primary" : "border-default"}`}
+            className={`h-9 min-w-0 border-b bg-transparent px-2 text-body2 leading-5.5 text-default outline-none placeholder:text-subtitle focus:border-primary ${optionsOpen ? "border-primary" : "border-default"}`}
           />
         </div>
-        <button type="submit" disabled={disabled || !query.trim()} className="h-9 w-full cursor-pointer rounded-lg bg-primary px-2.5 text-body2 leading-[22px] text-white outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default">
+        <button type="submit" disabled={disabled || !query.trim()} className="h-9 w-full cursor-pointer rounded-lg bg-primary px-2.5 text-body2 leading-5.5 text-white outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default">
           검색하기
         </button>
       </form>

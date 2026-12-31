@@ -13,8 +13,8 @@ export function BookCover({ src, title, size = "small" }: BookCoverProps) {
   const [failedSource, setFailedSource] = useState<string | null>(null);
   const hasImage = Boolean(src?.trim()) && src !== failedSource;
   const dimensions = size === "large"
-    ? "h-[168px] w-[126px] md:h-[280px] md:w-[210px]"
-    : "h-[68px] w-12";
+    ? "h-42 w-31.5 md:h-70 md:w-52.5"
+    : "h-17 w-12";
 
   return (
     <div className={`relative grid shrink-0 place-items-center overflow-hidden bg-secondary ${dimensions}`}>

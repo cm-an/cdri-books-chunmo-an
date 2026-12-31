@@ -39,7 +39,7 @@ export function BookSearchPage() {
   return (
     <>
       <SiteHeader activeTab="search" />
-      <main className={`mx-auto max-w-[1008px] px-5 pt-14 pb-16 md:px-6 ${hasBooks ? "md:pt-[76px]" : "md:pt-[104px]"}`}>
+      <main className={`mx-auto max-w-252 px-5 pt-14 pb-16 md:px-6 ${hasBooks ? "md:pt-19" : "md:pt-26"}`}>
         <div className={hasBooks ? "" : "md:pl-9"}>
           <SearchBar
             value={input}
@@ -52,14 +52,14 @@ export function BookSearchPage() {
           {historySaveFailed && <StorageNotice name="검색 기록" />}
         </div>
 
-        <section aria-label="도서 검색 결과" className="mt-[25px]" aria-busy={search.isFetching}>
+        <section aria-label="도서 검색 결과" className="mt-6.25" aria-busy={search.isFetching}>
           <div aria-live="polite" className={`text-caption leading-6 text-secondary ${hasBooks ? "" : "md:pl-9"}`}>
             {search.isLoading && <p>도서를 검색하고 있습니다.</p>}
             {showError && <p>도서를 불러오지 못했습니다. 잠시 후 다시 검색해 주세요.</p>}
             {showResults && <SearchResultCount total={pages?.[0].total ?? 0} />}
           </div>
           {showResults && !hasBooks && (
-            <div className="mt-20 md:mt-[120px] md:pl-[60px]">
+            <div className="mt-20 md:mt-30 md:pl-15">
               <EmptyState />
             </div>
           )}

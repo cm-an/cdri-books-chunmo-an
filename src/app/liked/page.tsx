@@ -30,14 +30,14 @@ export default function LikedBooksPage() {
   return (
     <>
       <SiteHeader activeTab="liked" />
-      <main className="mx-auto max-w-[1008px] px-5 pt-14 pb-16 md:px-6 md:pt-[76px]">
+      <main className="mx-auto max-w-252 px-5 pt-14 pb-16 md:px-6 md:pt-19">
         <h1 className="text-title2 leading-8 text-[#1A1E27]">내가 찜한 책</h1>
         <div className="mt-3 min-h-6" aria-live="polite">
           {ready && <SearchResultCount label="찜한 책" total={likedBooks.length} />}
         </div>
         {likesSaveFailed && <StorageNotice name="찜 목록" />}
         {ready && likedBooks.length === 0 && (
-          <div className="mt-20 md:mt-[117px] md:pl-[60px]">
+          <div className="mt-20 md:mt-29.25 md:pl-15">
             <EmptyState message="찜한 책이 없습니다." />
           </div>
         )}

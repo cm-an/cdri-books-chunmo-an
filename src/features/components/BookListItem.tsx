@@ -56,7 +56,7 @@ export const BookListItem = memo(function BookListItem({
       aria-controls={expanded ? detailsId : undefined}
       ref={toggleRef}
       onClick={toggleDetails}
-      className={`${actionClass} flex w-full items-center justify-center gap-1 bg-secondary text-secondary md:w-[115px]`}
+      className={`${actionClass} flex w-full items-center justify-center gap-1 bg-secondary text-secondary md:w-28.75`}
     >
       상세보기
       <IconChevronDown className={expanded ? "rotate-180" : undefined} />
@@ -77,7 +77,7 @@ export const BookListItem = memo(function BookListItem({
   return (
     <article ref={rowRef} aria-labelledby={headingId} className="border-b border-default">
       {expanded ? (
-        <div className="grid grid-cols-[126px_minmax(0,1fr)] gap-x-4 gap-y-6 py-6 md:grid-cols-[210px_minmax(0,1fr)_240px] md:gap-6 md:pr-4 md:pb-[39px] md:pl-4 lg:gap-8 lg:pl-[54px]">
+        <div className="grid grid-cols-[126px_minmax(0,1fr)] gap-x-4 gap-y-6 py-6 md:grid-cols-[210px_minmax(0,1fr)_240px] md:gap-6 md:pr-4 md:pb-9.75 md:pl-4 lg:gap-8 lg:pl-13.5">
           {cover}
           <div className="contents md:block">
             <div className="flex min-w-0 flex-col gap-2 self-center md:items-start md:gap-4 md:pt-6 lg:flex-row lg:items-center">
@@ -88,7 +88,7 @@ export const BookListItem = memo(function BookListItem({
             </div>
             <section id={detailsId} aria-label={`${book.title} 책 소개`} className="col-span-full md:mt-5">
               <h4 className="text-body2-bold leading-5 text-default">책 소개</h4>
-              <p className="mt-3 max-w-[360px] text-body2 leading-6 whitespace-pre-line wrap-anywhere text-default md:text-small md:leading-4">
+              <p className="mt-3 max-w-90 text-body2 leading-6 whitespace-pre-line wrap-anywhere text-default md:text-small md:leading-4">
                 {book.contents || "책 소개가 없습니다."}
               </p>
             </section>
@@ -100,7 +100,7 @@ export const BookListItem = memo(function BookListItem({
           </div>
         </div>
       ) : (
-        <div className="grid min-h-[99px] grid-cols-[48px_minmax(0,1fr)] items-center gap-x-4 gap-y-3 py-5 md:grid-cols-[48px_minmax(0,1fr)_auto_238px] md:gap-6 md:px-4 md:py-3 lg:gap-12 lg:pl-12">
+        <div className="grid min-h-24.75 grid-cols-[48px_minmax(0,1fr)] items-center gap-x-4 gap-y-3 py-5 md:grid-cols-[48px_minmax(0,1fr)_auto_238px] md:gap-6 md:px-4 md:py-3 lg:gap-12 lg:pl-12">
           {cover}
           <div className="flex min-w-0 flex-col gap-2 md:flex-row md:items-center md:gap-4">
             <h3 id={headingId} title={book.title} className="text-title3 leading-6 wrap-anywhere text-default md:truncate">
