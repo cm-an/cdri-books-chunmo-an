@@ -109,10 +109,10 @@ export const BookListItem = memo(function BookListItem({
         <div className="grid min-h-24.75 grid-cols-[48px_minmax(0,1fr)] items-center gap-x-4 gap-y-3 py-5 md:grid-cols-[48px_minmax(0,1fr)_auto_238px] md:gap-6 md:px-4 md:py-3 lg:gap-12 lg:pl-12">
           {cover}
           <div className="flex min-w-0 flex-col gap-2 md:flex-row md:items-center md:gap-4">
-            <h3 id={headingId} title={book.title} className="text-title3 leading-6 wrap-anywhere text-default md:truncate">
+            <h3 id={headingId} title={book.title} className="text-title3 wrap-anywhere text-default md:truncate">
               {book.title}
             </h3>
-            <p className="text-body2 leading-5 wrap-anywhere text-secondary md:max-w-1/2 md:shrink-0 md:truncate">
+            <p className="text-body2 wrap-anywhere text-secondary md:max-w-1/2 md:shrink-0 md:truncate">
               {authors.join(", ")}
             </p>
           </div>
