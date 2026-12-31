@@ -39,7 +39,7 @@ export function BookSearchPage() {
   return (
     <>
       <SiteHeader activeTab="search" />
-      <main className={`mx-auto max-w-252 px-5 pt-14 pb-16 md:px-6 ${hasBooks ? "md:pt-19" : "md:pt-26"}`}>
+      <main className={`mx-auto max-w-252 px-5 pt-14 pb-16 md:px-6 ${hasBooks ? "md:pt-20" : "md:pt-27"}`}>
         <div className={hasBooks ? "" : "md:pl-9"}>
           <SearchBar
             value={input}

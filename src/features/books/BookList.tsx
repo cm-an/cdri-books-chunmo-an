@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import { BookListItem } from "@/features/components";
 import type { BookItem } from "./book";
@@ -7,6 +7,7 @@ interface BookListProps {
   books: BookItem[];
   likedIds: Set<string>;
   onLikeToggle: (book: BookItem) => void;
+  stickyHeaderRef?: RefObject<HTMLElement | null>;
 }
 
 function openPurchasePage({ url }: BookItem) {
@@ -36,7 +37,7 @@ function animateRows(rows: HTMLElement[], update: () => void) {
   });
 }
 
-export function BookList({ books, likedIds, onLikeToggle }: BookListProps) {
+export function BookList({ books, likedIds, onLikeToggle, stickyHeaderRef }: BookListProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const expandedRow = useRef<HTMLElement | null>(null);
 
@@ -47,13 +48,15 @@ export function BookList({ books, likedIds, onLikeToggle }: BookListProps) {
     expandedRow.current = bookId ? row : null;
     const [selectedRowAnimation] = animateRows(rows, () => setExpandedId(bookId));
 
-    // 이전 행이 접히면서 선택한 책이 화면 위로 밀릴 수 있다.
+    // 이전 행이 접힐 때 선택한 책이 고정 영역 뒤로 밀리면 다시 보여준다.
     function keepRowVisible() {
-      if (row.getBoundingClientRect().top < 0) row.scrollIntoView({ block: "start" });
+      const headerBottom = stickyHeaderRef?.current?.getBoundingClientRect().bottom ?? 0;
+      const offset = row.getBoundingClientRect().top - headerBottom;
+      if (offset < 0) window.scrollBy(0, offset);
     }
     if (selectedRowAnimation) selectedRowAnimation.onfinish = keepRowVisible;
     else keepRowVisible();
-  }, []);
+  }, [stickyHeaderRef]);
 
   return books.map((book) => (
     <BookListItem

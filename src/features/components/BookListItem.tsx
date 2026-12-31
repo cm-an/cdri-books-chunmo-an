@@ -16,7 +16,7 @@ export interface BookListItemProps {
   onPurchase?: (book: BookItem) => void;
 }
 
-const actionClass = "min-h-12 cursor-pointer rounded-lg px-2 text-caption leading-5 outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-50";
+const actionClass = "min-h-12 cursor-pointer rounded-lg px-2 text-caption outline-offset-4 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-50";
 
 export const BookListItem = memo(function BookListItem({
   book,
@@ -56,7 +56,7 @@ export const BookListItem = memo(function BookListItem({
       aria-controls={expanded ? detailsId : undefined}
       ref={toggleRef}
       onClick={toggleDetails}
-      className={`${actionClass} flex w-full items-center justify-center gap-1 bg-secondary text-secondary md:w-28.75`}
+      className={`${actionClass} flex w-full items-center justify-center gap-1 bg-secondary leading-5.5 text-secondary md:w-28.75`}
     >
       상세보기
       <IconChevronDown className={expanded ? "rotate-180" : undefined} />
@@ -68,7 +68,7 @@ export const BookListItem = memo(function BookListItem({
       disabled={!onPurchase}
       onClick={() => onPurchase?.(book)}
       aria-label={`${book.title} 구매하기`}
-      className={`${actionClass} w-full bg-primary text-white`}
+      className={`${actionClass} w-full bg-primary leading-5 text-white`}
     >
       구매하기
     </button>
@@ -81,10 +81,10 @@ export const BookListItem = memo(function BookListItem({
           {cover}
           <div className="contents md:block">
             <div className="flex min-w-0 flex-col gap-2 self-center md:items-start md:gap-4 md:pt-6 lg:flex-row lg:items-center">
-              <h3 id={headingId} title={book.title} className="text-title3 leading-6 wrap-anywhere text-default">
+              <h3 id={headingId} title={book.title} className="text-title3 leading-6.5 wrap-anywhere text-default">
                 {book.title}
               </h3>
-              <p className="text-body2 leading-5 wrap-anywhere text-secondary">{authors}</p>
+              <p className="text-body2 leading-5.5 wrap-anywhere text-secondary">{authors}</p>
             </div>
             <section id={detailsId} aria-label={`${book.title} 책 소개`} className="col-span-full md:mt-5">
               <h4 className="text-body2-bold leading-5 text-default">책 소개</h4>
@@ -95,7 +95,7 @@ export const BookListItem = memo(function BookListItem({
           </div>
           <div className="col-span-full grid grid-cols-2 gap-x-3 gap-y-6 md:col-span-1 md:flex md:flex-col md:pt-0.5">
             <div className="order-3 md:order-1 md:self-end">{toggle}</div>
-            <div className="order-1 col-span-full md:order-2 md:mt-auto md:mb-1">{price}</div>
+            <div className="order-1 col-span-full md:order-2 md:mt-auto">{price}</div>
             <div className="order-2 md:order-3">{purchase}</div>
           </div>
         </div>

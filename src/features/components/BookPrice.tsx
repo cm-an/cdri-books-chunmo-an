@@ -19,16 +19,16 @@ export function BookPrice({ price, salePrice, detailed = false }: BookPriceProps
   }
 
   return (
-    <dl className="grid gap-4.5">
+    <dl className="grid gap-2.5">
       {discounted ? (
         <div className="flex items-center justify-between gap-3 md:justify-end">
-          <dt className="text-small text-subtitle">원가</dt>
-          <dd className="text-title3 font-medium text-default"><del>{numberFormat.format(price)}원</del></dd>
+          <dt className="text-small leading-5.5 text-subtitle">원가</dt>
+          <dd className="text-title3 leading-6.5 font-[350] text-default"><del>{numberFormat.format(price)}원</del></dd>
         </div>
       ) : null}
       <div className="flex items-center justify-between gap-3 md:justify-end">
-        <dt className="text-small text-subtitle">{discounted ? "할인가" : "가격"}</dt>
-        <dd className="text-title3 whitespace-nowrap text-default">{numberFormat.format(amount)}원</dd>
+        <dt className="text-small leading-5.5 text-subtitle">{discounted ? "할인가" : "가격"}</dt>
+        <dd className="text-title3 leading-6.5 whitespace-nowrap text-default">{numberFormat.format(amount)}원</dd>
       </div>
     </dl>
   );
