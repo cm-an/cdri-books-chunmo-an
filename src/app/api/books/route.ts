@@ -58,7 +58,7 @@ export async function GET(request: Request) {
     upstream = await fetch(url, {
       headers: { Authorization: `KakaoAK ${apiKey}` },
       cache: "no-store",
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(10_000)]),
     });
   } catch {
     return errorResponse(

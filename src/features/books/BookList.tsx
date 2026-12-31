@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type RefObject } from "react";
+import { memo, useCallback, useRef, useState, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import { BookListItem } from "@/features/components";
 import type { BookItem } from "./book";
@@ -37,7 +37,7 @@ function animateRows(rows: HTMLElement[], update: () => void) {
   });
 }
 
-export function BookList({ books, likedIds, onLikeToggle, stickyHeaderRef }: BookListProps) {
+export const BookList = memo(function BookList({ books, likedIds, onLikeToggle, stickyHeaderRef }: BookListProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const expandedRow = useRef<HTMLElement | null>(null);
 
@@ -69,4 +69,4 @@ export function BookList({ books, likedIds, onLikeToggle, stickyHeaderRef }: Boo
       onPurchase={/^https?:\/\//i.test(book.url) ? openPurchasePage : undefined}
     />
   ));
-}
+});

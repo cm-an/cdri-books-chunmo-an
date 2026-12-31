@@ -24,6 +24,11 @@ export function useBookSearch() {
   const canLoadMore = hasNextPage && !isFetching && !isFetchNextPageError && !isPaused;
 
   useEffect(() => {
+    // 새 검색으로 구독이 바뀐 뒤에만 이전 결과를 비워 찜 탭에서 돌아올 때는 목록을 유지한다.
+    if (params) queryClient.removeQueries({ queryKey: ["books"], type: "inactive" });
+  }, [params, queryClient]);
+
+  useEffect(() => {
     const end = listEndRef.current;
     if (!end || !canLoadMore) return;
 

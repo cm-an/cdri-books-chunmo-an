@@ -23,7 +23,7 @@ Caption이 Body2보다 큰 것은 원본 값이다.
 
 폰트 선언은 `src/fonts/index.ts`에 있고, 루트 `<html>`에 `notoSansKR.variable`을 적용한다. `font-sans` 또는 전역 본문 글꼴로 사용할 수 있다.
 
-폰트 파일은 [Google Fonts 공식 배포본](https://github.com/google/fonts/tree/main/ofl/notosanskr)의 `NotoSansKR[wght].ttf`를 이름만 바꿔 저장했다. 파일 내용은 수정하지 않았고 `next/font/local`로 제공한다. SIL Open Font License 1.1 원문은 `src/fonts/OFL.txt`에 포함했다.
+[Google Fonts 공식 배포본](https://github.com/google/fonts/tree/main/ofl/notosanskr)의 `NotoSansKR[wght].ttf`를 글자와 굵기 범위(100~900)를 유지한 채 WOFF2로 변환했다. `next/font/local`로 제공하며 SIL Open Font License 1.1 원문은 `src/fonts/OFL.txt`에 포함했다.
 
 ## 컬러
 
