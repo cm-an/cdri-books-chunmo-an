@@ -11,7 +11,7 @@
 | SearchConditionSelect | 팝업 안의 조건 목록, 키보드 이동과 포커스 복원 | `field`, `onChange`, `open`, `onOpenChange` |
 | EmptyState | 검색 결과 또는 찜 목록이 비었을 때 공통 책 아이콘과 안내 문구 표시 | `message` |
 | SearchResultCount | 전체 검색 결과 수 또는 찜한 책 수 | `label`, `total` |
-| BookListItem | 도서 한 권의 접힌 상태와 펼친 상태 | `book`, `expanded`, `liked`, `onExpandedChange`, `onLikeToggle`, `onPurchase` |
+| BookListItem | 도서 한 권의 접힌 상태와 펼친 상태 | `book`, `expanded`, `liked`, `onExpandedChange`, `onToggleEnd`, `onLikeToggle`, `onPurchase` |
 | BookCover | 작은 표지와 큰 표지, 표지 누락·실패 시 대체 표시 | `src`, `title`, `size` |
 | BookPrice | 목록 가격과 상세 가격 | `price`, `salePrice`, `detailed` |
 | LikeButton | 찜 추가·해제와 선택 애니메이션 | `liked`, `onToggle`, `bookTitle` |
@@ -66,7 +66,7 @@ function submit(item: SearchHistoryItem) {
 
 ## 도서 행과 찜 목록
 
-- 두 페이지 모두 `BookList`에서 펼친 책의 ID를 관리한다. 도서 행은 펼쳤을 때만 책 소개를 렌더링한다. 버튼은 `aria-expanded`로 펼침 상태를 알린다.
+- 두 페이지 모두 `BookList`에서 펼친 책의 ID를 관리한다. `BookListItem`은 CSS로 행 높이와 화살표 회전을 전환하고, 접기가 끝나면 책 소개를 화면에서 제거한다. 버튼은 `aria-expanded`로 펼침 상태를 알린다.
 - `parseBook`은 누락된 저자를 빈 배열로, 사용할 수 없는 가격을 `null`로 바꾼다. 0원은 유효하다. 판매가가 없으면 정가를 표시하고, 판매가가 정가보다 낮을 때만 원가에 취소선을 긋는다.
 - 표지가 없거나 불러오지 못하면 ‘표지 없음’을 표시한다. 구매 버튼은 HTTP 또는 HTTPS로 시작하는 도서 URL이 있을 때만 활성화한다.
 - `LikeButton`은 `aria-pressed`로 찜 상태를 알린다. 찜을 추가할 때 하트만 320ms 동안 튕기고, 해제할 때는 바로 반영한다. 모션 줄이기 설정을 켜면 애니메이션을 생략한다.
