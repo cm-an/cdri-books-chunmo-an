@@ -28,8 +28,8 @@ export function BookSearchPage() {
     return Array.from(byId.values());
   }, [pages]);
   const hasBooks = books.length > 0;
-  const showError = !pages && (search.isError || search.isPaused);
-  const showResults = !search.isLoading && !showError;
+  const showResults = !params || pages !== undefined;
+  const showNextPageError = search.isFetchNextPageError && search.fetchStatus === "idle";
 
   function submit(item: SearchHistoryItem) {
     addHistory(item);
@@ -55,7 +55,8 @@ export function BookSearchPage() {
         <section aria-label="도서 검색 결과" className="mt-6.25" aria-busy={search.isFetching}>
           <div aria-live="polite" className={`text-caption leading-6 text-secondary ${hasBooks ? "" : "md:pl-9"}`}>
             {search.isLoading && <p>도서를 검색하고 있습니다.</p>}
-            {showError && <p>도서를 불러오지 못했습니다. 잠시 후 다시 검색해 주세요.</p>}
+            {!pages && search.isPaused && <p>네트워크 연결을 기다리고 있습니다.</p>}
+            {search.isLoadingError && <p>도서를 불러오지 못했습니다. 잠시 후 다시 검색해 주세요.</p>}
             {showResults && <SearchResultCount total={pages?.[0].total ?? 0} />}
           </div>
           {showResults && !hasBooks && (
@@ -71,7 +72,7 @@ export function BookSearchPage() {
               <div role="status" className="text-center text-body2 leading-6 text-secondary">
                 {search.isFetchingNextPage && <p className="pt-6">도서를 더 불러오고 있습니다.</p>}
                 {search.isPaused && <p className="pt-6">네트워크 연결을 기다리고 있습니다.</p>}
-                {search.isFetchNextPageError && (
+                {showNextPageError && (
                   <div className="pt-6">
                     도서를 더 불러오지 못했습니다.
                     <button

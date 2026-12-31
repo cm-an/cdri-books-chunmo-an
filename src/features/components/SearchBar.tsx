@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import type { ChangeEvent, FocusEvent, FormEvent, KeyboardEvent } from "react";
+import type { FormEvent, KeyboardEvent } from "react";
 import { IconSearch } from "@/icons/common";
 import { SearchHistory } from "./SearchHistory";
 import { AdvancedSearchPopup } from "./AdvancedSearchPopup";
@@ -56,21 +56,8 @@ export function SearchBar({
     if (query) search({ field: "all", query });
   }
 
-  function openHistory() {
-    setHistoryOpen(true);
-  }
-
   function focusInput() {
     inputRef.current?.focus();
-  }
-
-  function handleInputChange(event: ChangeEvent<HTMLInputElement>) {
-    onValueChange(event.target.value);
-    openHistory();
-  }
-
-  function handleFieldBlur(event: FocusEvent<HTMLDivElement>) {
-    if (!event.currentTarget.contains(event.relatedTarget)) setHistoryOpen(false);
   }
 
   function handleFieldKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -83,23 +70,13 @@ export function SearchBar({
 
     if (event.key !== "ArrowDown" || event.target !== inputRef.current || !history.length) return;
     event.preventDefault();
-    openHistory();
+    setHistoryOpen(true);
 
     // 목록이 닫혀 있었다면 렌더링된 뒤 첫 항목으로 이동한다.
     requestAnimationFrame(() => {
       if (document.activeElement !== inputRef.current) return;
       fieldRef.current?.querySelector<HTMLButtonElement>("[data-history-select]")?.focus();
     });
-  }
-
-  function handleHistorySelect(item: SearchHistoryItem) {
-    focusInput();
-    search(item);
-  }
-
-  function handleHistoryRemove(item: SearchHistoryItem) {
-    focusInput();
-    onHistoryRemove(item);
   }
 
   return (
@@ -112,7 +89,9 @@ export function SearchBar({
           <div
             ref={fieldRef}
             className="relative h-12.5 min-w-0 flex-1"
-            onBlur={handleFieldBlur}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setHistoryOpen(false);
+            }}
             onKeyDown={handleFieldKeyDown}
           >
             <div className={`absolute top-0 right-0 left-0 rounded-3xl bg-secondary focus-within:ring-2 focus-within:ring-primary ${showHistory ? "z-20" : "z-0"}`}>
@@ -131,13 +110,16 @@ export function SearchBar({
                   ref={inputRef}
                   type="search"
                   value={value}
-                  onChange={handleInputChange}
+                  onChange={(event) => {
+                    onValueChange(event.target.value);
+                    setHistoryOpen(true);
+                  }}
                   disabled={loading}
                   placeholder="검색어 입력"
                   autoComplete="off"
                   aria-controls={showHistory ? historyId : undefined}
-                  onFocus={openHistory}
-                  onClick={openHistory}
+                  onFocus={() => setHistoryOpen(true)}
+                  onClick={() => setHistoryOpen(true)}
                   className="min-h-12.5 min-w-0 flex-1 bg-transparent pr-3 text-body2 text-default outline-none placeholder:text-subtitle disabled:cursor-default md:text-caption"
                 />
               </div>
@@ -146,8 +128,14 @@ export function SearchBar({
                   id={historyId}
                   items={history}
                   onReturnToInput={focusInput}
-                  onSelect={handleHistorySelect}
-                  onRemove={handleHistoryRemove}
+                  onSelect={(item) => {
+                    focusInput();
+                    search(item);
+                  }}
+                  onRemove={(item) => {
+                    focusInput();
+                    onHistoryRemove(item);
+                  }}
                 />
               )}
             </div>
@@ -171,6 +159,7 @@ export function SearchBar({
         id={advancedId}
         anchorRef={advancedButtonRef}
         onSearch={search}
+        open={advancedOpen}
         onOpenChange={setAdvancedOpen}
         disabled={loading}
       />

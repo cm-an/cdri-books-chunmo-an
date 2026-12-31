@@ -7,7 +7,7 @@
 | SiteHeader, BookNavigation | 브랜드와 검색·찜 페이지 이동, 활성 메뉴 표시 | `activeTab` |
 | SearchBar | 검색 입력, 상세검색과 기록 재검색을 한 경로로 전달 | `value`, `onValueChange`, `onSearch`, `loading`, `history`, `onHistoryRemove` |
 | SearchHistory | 기록 선택과 개별 삭제 | `items`, `onSelect`, `onRemove`, `onReturnToInput` |
-| AdvancedSearchPopup | 팝업 위치, 검색어 입력, 조건 초기화와 검색 실행 | `id`, `anchorRef`, `onSearch`, `onOpenChange`, `disabled` |
+| AdvancedSearchPopup | 팝업 위치, 검색어 입력, 조건 초기화와 검색 실행 | `id`, `anchorRef`, `onSearch`, `open`, `onOpenChange`, `disabled` |
 | SearchConditionSelect | 팝업 안의 조건 목록, 키보드 이동과 포커스 복원 | `field`, `onChange`, `open`, `onOpenChange` |
 | EmptyState | 검색 결과 또는 찜 목록이 비었을 때 공통 책 아이콘과 안내 문구 표시 | `message` |
 | SearchResultCount | 전체 검색 결과 수 또는 찜한 책 수 | `label`, `total` |

@@ -14,11 +14,12 @@ export interface AdvancedSearchPopupProps {
   id: string;
   anchorRef: RefObject<HTMLButtonElement | null>;
   onSearch: (criteria: SearchHistoryItem) => void;
+  open: boolean;
   onOpenChange: (open: boolean) => void;
   disabled: boolean;
 }
 
-export function AdvancedSearchPopup({ id, anchorRef, onSearch, onOpenChange, disabled }: AdvancedSearchPopupProps) {
+export function AdvancedSearchPopup({ id, anchorRef, onSearch, open, onOpenChange, disabled }: AdvancedSearchPopupProps) {
   const inputId = useId();
   const popupRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -48,20 +49,19 @@ export function AdvancedSearchPopup({ id, anchorRef, onSearch, onOpenChange, dis
   }, [anchorRef]);
 
   useEffect(() => {
-    function updatePosition() {
-      if (popupRef.current?.matches(":popover-open")) positionPopup();
+    if (!open) return;
+    if (disabled) {
+      popupRef.current?.hidePopover();
+      return;
     }
-    window.addEventListener("resize", updatePosition);
-    window.addEventListener("scroll", updatePosition, true);
-    return () => {
-      window.removeEventListener("resize", updatePosition);
-      window.removeEventListener("scroll", updatePosition, true);
-    };
-  }, [positionPopup]);
 
-  useEffect(() => {
-    if (disabled && popupRef.current?.matches(":popover-open")) popupRef.current.hidePopover();
-  }, [disabled]);
+    window.addEventListener("resize", positionPopup);
+    window.addEventListener("scroll", positionPopup, true);
+    return () => {
+      window.removeEventListener("resize", positionPopup);
+      window.removeEventListener("scroll", positionPopup, true);
+    };
+  }, [open, disabled, positionPopup]);
 
   function closePopup() {
     popupRef.current?.hidePopover();
@@ -84,20 +84,16 @@ export function AdvancedSearchPopup({ id, anchorRef, onSearch, onOpenChange, dis
       role="dialog"
       aria-label="상세검색"
       onBeforeToggle={(event) => {
-        if (event.newState === "open") {
-          setField("title");
-          setQuery("");
-          setOptionsOpen(false);
-          positionPopup();
-        }
+        if (event.newState !== "open") return;
+        setField("title");
+        setQuery("");
+        setOptionsOpen(false);
+        positionPopup();
       }}
       onToggle={(event) => {
-        const open = event.newState === "open";
-        if (open) {
-          positionPopup();
-          inputRef.current?.focus({ preventScroll: true });
-        } else setOptionsOpen(false);
-        onOpenChange(open);
+        const isOpen = event.newState === "open";
+        onOpenChange(isOpen);
+        if (isOpen) inputRef.current?.focus({ preventScroll: true });
       }}
       style={{ height: POPUP_HEIGHT }}
       className="fixed inset-auto m-0 overflow-visible rounded-lg border-0 bg-default p-0 text-default shadow-[0_4px_14px_6px_rgba(151,151,151,0.15)]"
